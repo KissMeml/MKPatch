@@ -154,9 +154,9 @@ namespace lspd {
             {"libart.so", "", ""},
             {"libbinder.so", "", ""},
             {"libselinux.so", "", ""},
-            // The bootstrap library is created as libnpatch-<random>.so; match by prefix so the
+            // The bootstrap library is created as libmkpatch-<random>.so; match by prefix so the
             // snapshot actually resolves instead of re-scanning /proc/self/maps on every pass.
-            {"libnpatch-", "", ""},
+            {"libmkpatch-", "", ""},
             {"libandroid_runtime.so", "", ""},
             {"libc.so", "", ""},
     };
@@ -170,7 +170,7 @@ namespace lspd {
             "edxposed",
             "xposed",
             "riru",
-            "npatch",
+            "mkpatch",
             "vector",
             "/data/local/tmp",
             "/data/adb/",
@@ -853,7 +853,7 @@ namespace lspd {
         }
 
         const char* fname = info.dli_fname;
-        if (strstr(fname, "libnpatch.so") != nullptr) {
+        if (strstr(fname, "libmkpatch.so") != nullptr) {
             return true;
         }
 
@@ -873,7 +873,7 @@ namespace lspd {
         return path.size() == root.size() || path[root.size()] == '/';
     }
 
-    static bool is_npatch_module_native_caller(const void* caller_pc) {
+    static bool is_mkpatch_module_native_caller(const void* caller_pc) {
         if (caller_pc == nullptr) return false;
         if (!g_has_module_roots.load(std::memory_order_acquire)) {
             return false;
@@ -898,10 +898,10 @@ namespace lspd {
 
     static bool should_redirect_apk_contents(const void* caller_pc) {
         // 【重要】这里必须按调用方分流。targetApkPath 是外层修补 APK，而 redirectApkPath
-        // （origin.apk）不含 NPatch 注入的模块/加固资源。若把加固模块 JNI_OnLoad 对 APK 的
+        // （origin.apk）不含 MKPatch 注入的模块/加固资源。若把加固模块 JNI_OnLoad 对 APK 的
         // 读取重定向到 origin.apk，会导致 JNI_OnLoad/UnsatisfiedLinkError、模块无法加载。
         // 禁止将这里简化为无条件返回 true。
-        return !is_npatch_module_native_caller(caller_pc);
+        return !is_mkpatch_module_native_caller(caller_pc);
     }
 
     int open_sanitized_proc_file(const char* pathname, const void* caller_pc) {
@@ -922,7 +922,7 @@ namespace lspd {
             if (g_lib_hide_enabled) {
                 content = sanitize_maps_like_content(content);
             }
-            return create_memfd_from_string("npatch_apk_maps_view",
+            return create_memfd_from_string("mkpatch_apk_maps_view",
                                             content);
         }
         if (!is_maps_path(pathname) && !is_smaps_path(pathname)) {
@@ -945,7 +945,7 @@ namespace lspd {
         }
         std::string content = read_fd_to_string(fd);
         close(fd);
-        return create_memfd_from_string("npatch_proc_view", sanitize_maps_like_content(content));
+        return create_memfd_from_string("mkpatch_proc_view", sanitize_maps_like_content(content));
     }
 
     static bool is_read_only_open(int flags) {
@@ -1635,7 +1635,7 @@ namespace lspd {
     // the same ground as hooking those five public symbols individually, cutting the install/
     // failure surface for the pure "redirect APK content reads" job down to LSPatch's footprint.
     // access/readlink/realpath/stat family stay hooked individually below: those are independent
-    // syscalls that never go through __openat, and NPatch (unlike LSPatch) also spoofs their
+    // syscalls that never go through __openat, and MKPatch (unlike LSPatch) also spoofs their
     // result for apps that stat/access their own APK natively instead of just reading it.
     // Not every bionic revision is guaranteed to export this symbol dynamically, so resolution can
     // fail; callers fall back to the previous per-symbol family when it does, never losing coverage.

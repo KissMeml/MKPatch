@@ -19,8 +19,8 @@ dependencyResolutionManagement {
         create("libs") {
             from(files("core/gradle/libs.versions.toml"))
         }
-        create("npatch") {
-            from(files("gradle/npatch.versions.toml"))
+        create("mkpatch") {
+            from(files("gradle/mkpatch.versions.toml"))
         }
     }
 }

@@ -49,7 +49,7 @@ namespace lspd {
         std::mt19937 gen(rd());
         std::uniform_int_distribution<size_t> pick(0, sizeof(kAlphabet) - 2);
 
-        std::string name = "npatch-cache-";
+        std::string name = "mkpatch-cache-";
         for (int i = 0; i < 12; ++i) {
             name += kAlphabet[pick(gen)];
         }
@@ -138,7 +138,7 @@ namespace lspd {
     }
 
     void PatchLoader::SetupEntryClass(JNIEnv* env) {
-        ScopedLocalRef<jclass> entry_class(FindClassFromLoader(env, GetCurrentClassLoader(), "top.nkbe.npatch.loader.LSPApplication"));
+        ScopedLocalRef<jclass> entry_class(FindClassFromLoader(env, GetCurrentClassLoader(), "top.mkpatch.loader.LSPApplication"));
         if (entry_class) {
             entry_class_ = JNI_NewGlobalRef(env, entry_class.get());
         } else {
@@ -159,7 +159,7 @@ namespace lspd {
                 [](auto symbol) { return GetArt()->getSymbPrefixFirstAddress(symbol); },
         };
 
-        auto stub = JNI_FindClass(env, "top/nkbe/npatch/metaloader/LSPAppComponentFactoryStub");
+        auto stub = JNI_FindClass(env, "top/mkpatch/metaloader/LSPAppComponentFactoryStub");
         auto hide_libs_field = JNI_GetStaticFieldID(env, stub, "hideLibs", "Z");
         hide_libs_ = hide_libs_field != nullptr && JNI_GetStaticBooleanField(env, stub, hide_libs_field);
         if (hide_libs_) {

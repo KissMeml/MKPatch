@@ -1,4 +1,4 @@
-project(npatch)
+project(mkpatch)
 cmake_minimum_required(VERSION 3.31.1)
 
 set(CMAKE_CXX_STANDARD 23)

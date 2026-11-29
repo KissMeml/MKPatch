@@ -6,9 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting issues for NPatch!
+        Thanks for reporting issues for MKPatch!
 
-        **Before reporting, please visit [t.me/ONPatch](https://t.me/ONPatch) to try the latest test release.**
+        **Before reporting, please visit [GitHub Actions](https://github.com/KissMeml/MKPatch/actions) to try the latest test release.**
         If an app patched with a previous version crashes or malfunctions, please re-patch it with the latest version first — most reports turn out to already be fixed.
 
         Every field below is checked before anyone looks at logs. An issue that misses a required field, uses `N/A` / `latest` where a specific value is asked for, or has no diagnostic logs attached will be closed without investigation.
@@ -16,9 +16,9 @@ body:
 
         ---
 
-        感谢您向 NPatch 反馈问题！
+        感谢您向 MKPatch 反馈问题！
 
-        **在提交反馈前，请先前往 [t.me/ONPatch](https://t.me/ONPatch) 尝试最新发布的测试版本。**
+        **在提交反馈前，请先前往 [GitHub Actions](https://github.com/KissMeml/MKPatch/actions) 尝试最新发布的测试版本。**
         若之前版本修补的应用出现闪退或是无法正常工作，请先用最新版本重新修补——多数反馈到这一步就已经解决了。
 
         下面每一项都会在有人查看日志之前先被核对。缺填必填项、在要求填具体数值的地方填 `N/A` / `最新`，或没有附上诊断日志，都会被直接关闭、不会进一步排查。
@@ -26,8 +26,8 @@ body:
 
   - type: input
     attributes:
-      label: NPatch version / NPatch 版本
-      description: Open NPatch → "About NPatch" on the home page. Fill in both the version and the build number, e.g. `1.1.0 (856)`. Never "latest". / 打开 NPatch 首页的「关于 NPatch」，同时填写版本号与构建号，例如 `1.1.0 (856)`。不要填「最新」。
+      label: MKPatch version / MKPatch 版本
+      description: Open MKPatch → "About MKPatch" on the home page. Fill in both the version and the build number, e.g. `1.1.0 (856)`. Never "latest". / 打开 MKPatch 首页的「关于 MKPatch」，同时填写版本号与构建号，例如 `1.1.0 (856)`。不要填「最新」。
       placeholder: "e.g. 1.1.0 (856)"
     validations:
       required: true
@@ -124,12 +124,12 @@ body:
     attributes:
       label: Diagnostic logs / 诊断日志
       description: |
-        Reproduce the issue first, then open NPatch → the affected app's detail page → **Export diagnostic logs**, and attach the resulting `.zip` as-is. Do not retype or summarize its contents.
-        If `collection-report.txt` inside it says `Collected log files: 0`, check that NPatch has all-files storage access and that you reproduced the issue *before* exporting, then export again.
+        Reproduce the issue first, then open MKPatch → the affected app's detail page → **Export diagnostic logs**, and attach the resulting `.zip` as-is. Do not retype or summarize its contents.
+        If `collection-report.txt` inside it says `Collected log files: 0`, check that MKPatch has all-files storage access and that you reproduced the issue *before* exporting, then export again.
         For an app-startup/activation crash, also attach a full [bugreport](https://developer.android.com/studio/debug/bug-report) if Shizuku/root lets you capture one.
 
-        先复现问题，然后打开 NPatch → 受影响应用的详情页 → **导出诊断日志**，把生成的 `.zip` 原样附上，不要转述或摘录。
-        如果其中的 `collection-report.txt` 写着 `Collected log files: 0`，请先确认 NPatch 已获得「所有文件访问权限」、且是在*导出之前*复现的问题，然后重新导出。
+        先复现问题，然后打开 MKPatch → 受影响应用的详情页 → **导出诊断日志**，把生成的 `.zip` 原样附上，不要转述或摘录。
+        如果其中的 `collection-report.txt` 写着 `Collected log files: 0`，请先确认 MKPatch 已获得「所有文件访问权限」、且是在*导出之前*复现的问题，然后重新导出。
         若为应用启动/激活异常，能通过 Shizuku/root 获取时，请一并附上完整的 [bugreport](https://developer.android.google.cn/studio/debug/bug-report)。
       placeholder: Drag the diagnostic .zip into this box to upload. / 将诊断 .zip 拖入此处上传。
     validations:
@@ -140,7 +140,7 @@ body:
     attributes:
       label: Pre-check confirmation / 预先检查确认
       options:
-        - label: I am on the latest build from t.me/ONPatch and re-patched the app with it. / 我使用 t.me/ONPatch 的最新版本，并已用它重新修补过应用。
+        - label: I am on the latest build from GitHub Actions and re-patched the app with it. / 我使用 GitHub Actions 的最新版本，并已用它重新修补过应用。
           required: true
         - label: I searched existing issues and this is not a duplicate. / 我已搜索现有 issue，确认并非重复反馈。
           required: true

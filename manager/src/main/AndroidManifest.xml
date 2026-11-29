@@ -104,7 +104,7 @@
             android:exported="false">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Keep NPatch Manager process alive to provide modules and configs for patched apps" />
+                android:value="Keep MKPatch Manager process alive to provide modules and configs for patched apps" />
         </service>
 
 
@@ -128,7 +128,7 @@
 
         <provider
             android:name=".manager.ConfigProvider"
-            android:authorities="top.nkbe.npatch.manager.provider.config"
+            android:authorities="top.mkpatch.manager.provider.config"
             android:exported="true"
             android:enabled="true" />
 

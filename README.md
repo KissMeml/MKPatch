@@ -1,10 +1,8 @@
 # MKPatch
 
-[![Documentation](https://img.shields.io/badge/Docs-npatch.nkbe.top-d85c80?logo=bookstack)](https://npatch.nkbe.top/en/) [![Download](https://img.shields.io/github/v/release/7723mod/MKPatch?color=orange&logoColor=orange&label=Download&logo=DocuSign)](https://github.com/7723mod/MKPatch/releases/latest) [![Total](https://shields.io/github/downloads/7723mod/MKPatch/total?logo=Bookmeter&label=Counts&logoColor=yellow&color=yellow)](https://github.com/7723mod/MKPatch/releases)
+[![Build](https://github.com/KissMeml/MKPatch/actions/workflows/build.yml/badge.svg?branch=dev)](https://github.com/KissMeml/MKPatch/actions/workflows/build.yml) [![Download](https://img.shields.io/github/v/release/KissMeml/MKPatch?color=orange&logoColor=orange&label=Download&logo=DocuSign)](https://github.com/KissMeml/MKPatch/releases/latest) [![Total](https://shields.io/github/downloads/KissMeml/MKPatch/total?logo=Bookmeter&label=Counts&logoColor=yellow&color=yellow)](https://github.com/KissMeml/MKPatch/releases)
 
 > Rootless Xposed framework powered by Vector core.
-
-Official Website: [npatch.nkbe.top](https://npatch.nkbe.top/en/)
 
 ## Introduction
 
@@ -20,8 +18,6 @@ Recent hook-stack stability improvements:
 - **LSPlt:** avoids a transient unmapped GOT/PLT region while installing hooks. This prevents dex2oat/zygote crashes on affected 32-bit Android 10 devices.
 - **LSPlant:** initializes `CloseGuard` for synthetic `DexFile` objects on Android Nougat and below, and aligns hook trampolines correctly for improved ART hook compatibility.
 
-We sincerely invite you to join our [Telegram](https://t.me/MKPatch) group to get more information and updates about MKPatch.
-
 ## Supported Versions
 
 - **Minimum:** Android 9 (API 28)
@@ -29,24 +25,26 @@ We sincerely invite you to join our [Telegram](https://t.me/MKPatch) group to ge
 
 ## Download
 
-- **Stable Releases**: Available on [GitHub Releases](https://github.com/7723mod/MKPatch/releases/latest)
-- **Canary Builds**: Test versions released by developers, available on the Telegram channel [@OMKPatch](https://t.me/OMKPatch)
+Stable builds are published on [GitHub Releases](https://github.com/KissMeml/MKPatch/releases/latest). CI builds are available as workflow artifacts on the [Actions](https://github.com/KissMeml/MKPatch/actions) page.
 
 ## Usage
 
 ### Through Manager (Recommended)
-1. Download `manager-v<verName>-<verCode>-release.apk` from Releases and install it.
-2. Select target application and patch it on-device with GUI guidance.
+
+1. Download `MKPatch-v<verName>-<verCode>-release.apk` from Releases and install it.
+2. Select the target application and patch it on-device with the GUI guidance.
 
 ### Through CLI (Jar)
+
 ```bash
-java -jar jar-v<verName>-<verCode>-release.jar --manager target.apk
+java -jar MKPatch-v<verName>-<verCode>-release.jar --manager target.apk
 ```
-See the [Usage Guide](https://npatch.nkbe.top/en/guide/usage.html) for detailed CLI arguments and options.
+
+Run the jar with `--help` for the full argument list.
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=7723mod/MKPatch&type=Date)](https://star-history.com/#7723mod/MKPatch&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=KissMeml/MKPatch&type=Date)](https://star-history.com/#KissMeml/MKPatch&Date)
 
 ## Credits
 

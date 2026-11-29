@@ -1,4 +1,4 @@
--keep class top.nkbe.npatch.metaloader.** {
+-keep class top.mkpatch.metaloader.** {
     *;
 }
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod

@@ -8,7 +8,7 @@ val verCode: Int by rootProject.extra
 val verName: String by rootProject.extra
 val coreVerCode: Int by rootProject.extra
 val coreVerName: String by rootProject.extra
-val miuixVersion = npatch.versions.miuix.get()
+val miuixVersion = mkpatch.versions.miuix.get()
 
 fun decodeSha256Hex(value: String): ByteArray {
     require(value.length == 64) { "Manager signature digest must be 64 hex chars: $value" }
@@ -25,10 +25,10 @@ fun encodeAllowlistEntry(value: String): String {
 
 plugins {
     alias(libs.plugins.agp.app)
-    alias(npatch.plugins.kotlin.android)
-    alias(npatch.plugins.compose.compiler)
-    alias(npatch.plugins.google.devtools.ksp)
-    alias(npatch.plugins.rikka.tools.refine)
+    alias(mkpatch.plugins.kotlin.android)
+    alias(mkpatch.plugins.compose.compiler)
+    alias(mkpatch.plugins.google.devtools.ksp)
+    alias(mkpatch.plugins.rikka.tools.refine)
     id("kotlin-parcelize")
 }
 
@@ -40,8 +40,8 @@ android {
     defaultConfig {
         applicationId = defaultManagerPackageName
         val managerSignatureAllowlist = (
-            System.getenv("NPATCH_MANAGER_SIGNATURE_SHA256")
-                ?: project.findProperty("npatchManagerSignatureSha256")?.toString()
+            System.getenv("MKPATCH_MANAGER_SIGNATURE_SHA256")
+                ?: project.findProperty("mkpatchManagerSignatureSha256")?.toString()
                 ?: listOf(
                     "DB73788534AFFC4BFA3AE16040A2D3A2",
                     "C2B63EDEA1E07F3A1CF9AFF4DD0995A8",
@@ -98,7 +98,7 @@ android {
         buildConfig = true
     }
 
-    namespace = "top.nkbe.npatch"
+    namespace = "top.mkpatch"
 
 }
 
@@ -109,7 +109,7 @@ androidComponents {
 
         val assetsSourceDir = rootProject.layout.projectDirectory.dir("out/assets/${variant.name}").asFile
         val mergedAssetsDir = layout.buildDirectory.dir("intermediates/assets/$variantLowered/merge${variantCapped}Assets")
-        val staleLoaderDex = mergedAssetsDir.map { it.file("npatch/loader.dex") }.get().asFile
+        val staleLoaderDex = mergedAssetsDir.map { it.file("mkpatch/loader.dex") }.get().asFile
 
         val copyAssetsTaskProvider = tasks.register<Copy>("copy${variantCapped}Assets") {
             dependsOn(":meta-loader:copy$variantCapped")
@@ -133,7 +133,7 @@ androidComponents {
             dependsOn("assemble$variantCapped")
             from(variant.artifacts.get(SingleArtifact.APK))
             into("${rootProject.projectDir}/out/$variantLowered")
-            rename(".*.apk", "NPatch-v$verName-$verCode-$variantLowered.apk")
+            rename(".*.apk", "MKPatch-v$verName-$verCode-$variantLowered.apk")
         }
     }
 }
@@ -144,52 +144,52 @@ dependencies {
     implementation(projects.share.java)
     implementation("vector:daemon-service")
 
-    implementation(platform(npatch.androidx.compose.bom))
-    implementation(npatch.androidx.activity.compose)
-    implementation(npatch.androidx.compose.material.icons.extended)
-    implementation(npatch.androidx.compose.material3)
-    implementation(npatch.androidx.compose.ui)
-    implementation(npatch.androidx.compose.ui.tooling.preview)
-    implementation(npatch.androidx.core.ktx)
+    implementation(platform(mkpatch.androidx.compose.bom))
+    implementation(mkpatch.androidx.activity.compose)
+    implementation(mkpatch.androidx.compose.material.icons.extended)
+    implementation(mkpatch.androidx.compose.material3)
+    implementation(mkpatch.androidx.compose.ui)
+    implementation(mkpatch.androidx.compose.ui.tooling.preview)
+    implementation(mkpatch.androidx.core.ktx)
     implementation("com.google.android.material:material:1.12.0")
-    implementation(npatch.androidx.datastore.preferences)
-    implementation(npatch.coil.compose)
+    implementation(mkpatch.androidx.datastore.preferences)
+    implementation(mkpatch.coil.compose)
     implementation(libs.gson)
-    implementation(npatch.androidx.lifecycle.viewmodel.compose)
+    implementation(mkpatch.androidx.lifecycle.viewmodel.compose)
     implementation("androidx.preference:preference-ktx:1.2.1")
-    implementation(npatch.androidx.room.ktx)
-    implementation(npatch.androidx.room.runtime)
+    implementation(mkpatch.androidx.room.ktx)
+    implementation(mkpatch.androidx.room.runtime)
     implementation("com.squareup.okhttp3:okhttp:5.3.2")
     implementation("com.squareup.okhttp3:okhttp-dnsoverhttps:5.3.2")
 
     implementation(libs.gson)
-    implementation(npatch.rikka.shizuku.api)
-    implementation(npatch.rikka.shizuku.provider)
-    implementation(npatch.rikka.refine)
-    //implementation(npatch.raamcosta.compose.destinations)
+    implementation(mkpatch.rikka.shizuku.api)
+    implementation(mkpatch.rikka.shizuku.provider)
+    implementation(mkpatch.rikka.refine)
+    //implementation(mkpatch.raamcosta.compose.destinations)
     implementation("me.zhanghai.android.appiconloader:appiconloader:1.5.0")
-    implementation(npatch.hiddenapibypass)
+    implementation(mkpatch.hiddenapibypass)
 
     // miuix & Haze
-    implementation(npatch.haze)
-    implementation(npatch.hazeBlur)
-    implementation(npatch.backdrop)
+    implementation(mkpatch.haze)
+    implementation(mkpatch.hazeBlur)
+    implementation(mkpatch.backdrop)
     implementation("top.yukonga.miuix.kmp:miuix-blur:$miuixVersion")
     implementation("top.yukonga.miuix.kmp:miuix-ui:$miuixVersion")
     implementation("top.yukonga.miuix.kmp:miuix-preference:$miuixVersion")
     implementation("top.yukonga.miuix.kmp:miuix-icons:$miuixVersion")
     implementation("top.yukonga.miuix.kmp:miuix-nav:$miuixVersion")
     implementation("androidx.navigationevent:navigationevent-compose:1.1.2")
-    implementation(npatch.androidx.webkit)
+    implementation(mkpatch.androidx.webkit)
 
 
-    annotationProcessor(npatch.androidx.room.compiler)
-    compileOnly(npatch.rikka.hidden.stub)
-    ksp(npatch.androidx.room.compiler)
-    //ksp(npatch.raamcosta.compose.destinations.ksp)
+    annotationProcessor(mkpatch.androidx.room.compiler)
+    compileOnly(mkpatch.rikka.hidden.stub)
+    ksp(mkpatch.androidx.room.compiler)
+    //ksp(mkpatch.raamcosta.compose.destinations.ksp)
 
-    debugImplementation(npatch.androidx.compose.ui.tooling)
-    debugImplementation(npatch.androidx.customview)
-    debugImplementation(npatch.androidx.customview.poolingcontainer)
+    debugImplementation(mkpatch.androidx.compose.ui.tooling)
+    debugImplementation(mkpatch.androidx.customview)
+    debugImplementation(mkpatch.androidx.customview.poolingcontainer)
 
 }

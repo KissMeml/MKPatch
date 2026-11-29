@@ -3,7 +3,7 @@ val androidTargetCompatibility = rootProject.extra["androidTargetCompatibility"]
 
 plugins {
     id("java-library")
-    alias(npatch.plugins.kotlin.jvm)
+    alias(mkpatch.plugins.kotlin.jvm)
 }
 
 java {
@@ -22,8 +22,8 @@ dependencies {
     implementation("com.github.Nk-Be:NeoApk:v1.0.2")
     implementation("vector:axml")
 
-    implementation(npatch.commons.io)
-    implementation(npatch.beust.jcommander)
-    implementation(npatch.google.gson)
+    implementation(mkpatch.commons.io)
+    implementation(mkpatch.beust.jcommander)
+    implementation(mkpatch.google.gson)
     testImplementation("junit:junit:4.13.2")
 }

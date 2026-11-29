@@ -17,15 +17,15 @@
     <!-- Home Screen -->
     <string name="home_shizuku_warning">部分功能不可用</string>
     <string name="home_api_version">API 版本</string>
-    <string name="home_npatch_version">NPatch 版本</string>
+    <string name="home_mkpatch_version">MKPatch 版本</string>
     <string name="home_framework_version">框架版本</string>
     <string name="home_system_version">系統版本</string>
     <string name="home_device">裝置</string>
     <string name="home_system_abi">系統架构</string>
     <string name="home_info_copied">已複製到剪贴板</string>
     <string name="home_support">支持</string>
-    <string name="home_about">關於 NPatch</string>
-    <string name="home_description">NPatch 是一款免费的迭代于 LSPatch 的，基于 Vector 核心的免 Root 的 Xposed 框架。</string>
+    <string name="home_about">關於 MKPatch</string>
+    <string name="home_description">MKPatch 是一款免费的迭代于 LSPatch 的，基于 Vector 核心的免 Root 的 Xposed 框架。</string>
     <string name="about_view_source_code"><![CDATA[查看源代码 %1$s]]></string>
     <!-- Manage Screen -->
     <string name="screen_manage">管理</string>
@@ -57,7 +57,7 @@
     <string name="patch_local">本地模式</string>
     <string name="patch_local_desc">为未嵌入模組的應用程式程序打补丁。\nXposed 范围可动态更改，无需重新打补丁。\n打了本地补丁的應用程式程序只能在本地裝置上运行。</string>
     <string name="patch_integrated">集成模式</string>
-    <string name="patch_integrated_desc">修补 App 并内置模組。\n经修补的應用程式可以在没有管理器的情况下运行，但不能动态管理配置。\n以集成模式修补的應用程式可在未安裝 NPatch 管理器的裝置上运行。</string>
+    <string name="patch_integrated_desc">修补 App 并内置模組。\n经修补的應用程式可以在没有管理器的情况下运行，但不能动态管理配置。\n以集成模式修补的應用程式可在未安裝 MKPatch 管理器的裝置上运行。</string>
     <string name="patch_embed_modules">嵌入模組</string>
     <string name="patch_debuggable">可调试</string>
     <string name="patch_sigbypass">破解簽名校验</string>
@@ -108,6 +108,6 @@
     <string name="settings_card_background_alpha_summary">啟用自訂背景圖片時生效</string>
     <string name="settings_keep_alive">訊息保活</string>
     <string name="settings_keep_alive_summary">在通知列顯示常駐通知以保持管理器背景存活</string>
-    <string name="keep_alive_notification_title">NPatch 正在運行</string>
+    <string name="keep_alive_notification_title">MKPatch 正在運行</string>
     <string name="keep_alive_notification_text">正在後台為已修補應用提供服務</string>
 </resources>

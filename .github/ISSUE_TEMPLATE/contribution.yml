@@ -6,8 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thank you for helping improve NPatch! **Pull requests are not accepted.** Please fork the repository, push your work to a branch in your own fork, and give the branch link below. The maintainer will review it and merge it manually.
-        感谢你为 NPatch 做出贡献！**本项目不接受 PR。** 请 fork 仓库，把改动推送到你自己 fork 里的分支，并在下方提供该分支的链接。维护者会审查并手动合并。
+        Thank you for helping improve MKPatch! **Pull requests are not accepted.** Please fork the repository, push your work to a branch in your own fork, and give the branch link below. The maintainer will review it and merge it manually.
+        感谢你为 MKPatch 做出贡献！**本项目不接受 PR。** 请 fork 仓库，把改动推送到你自己 fork 里的分支，并在下方提供该分支的链接。维护者会审查并手动合并。
 
   - type: dropdown
     id: kind
@@ -51,8 +51,8 @@ body:
   - type: input
     attributes:
       label: Fork branch link / Fork 分支链接
-      description: Link to the branch in your fork that contains the change, e.g. `https://github.com/you/NPatch/tree/feat-xxx`. If it is not ready yet, write "later" and edit this issue once it is. / 你 fork 中包含改动的分支链接，例如 `https://github.com/you/NPatch/tree/feat-xxx`。尚未完成请填「later」，完成后再编辑此 issue。
-      placeholder: "https://github.com/<you>/NPatch/tree/<branch>"
+      description: Link to the branch in your fork that contains the change, e.g. `https://github.com/you/MKPatch/tree/feat-xxx`. If it is not ready yet, write "later" and edit this issue once it is. / 你 fork 中包含改动的分支链接，例如 `https://github.com/you/MKPatch/tree/feat-xxx`。尚未完成请填「later」，完成后再编辑此 issue。
+      placeholder: "https://github.com/<you>/MKPatch/tree/<branch>"
     validations:
       required: true
 

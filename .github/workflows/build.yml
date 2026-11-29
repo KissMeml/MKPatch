@@ -104,14 +104,14 @@ jobs:
     - name: 上傳 Release Artifact
       uses: actions/upload-artifact@v7
       with:
-        name: npatch-release-${{ env.commit }}
+        name: mkpatch-release-${{ env.commit }}
         path: out/release/*
         retention-days: 14
 
     - name: 上傳 Debug Artifact
       uses: actions/upload-artifact@v7
       with:
-        name: npatch-debug-${{ env.commit }}
+        name: mkpatch-debug-${{ env.commit }}
         path: out/debug/*
         retention-days: 7
 

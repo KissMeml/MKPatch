@@ -8,7 +8,7 @@
 // Ported from JingMatrix/LSPatch's signature-bypass "Level 3"
 // The two safeguards that make it safe are carried over:
 //   * SCOPE: only libraries mapped under the app's own install dir are scanned. libc/libart/the
-//     linker/app_process -- and our own libnpatch/libdobby -- are never touched. Instrumenting
+//     linker/app_process -- and our own libmkpatch/libdobby -- are never touched. Instrumenting
 //     libc's futex/read/... `svc` would route every syscall in the process through the handler and
 //     crash a thread parked in futex; the earlier over-broad scan did exactly that.
 //   * NEAR-BRANCH: dobby_enable_near_branch_trampoline keeps every patch 4 bytes wide, so writing
@@ -138,7 +138,7 @@ namespace lspd {
             std::string_view n{name};
 
             // Unlike JM/LSPatch -- which runs the app from an origin-apk copy in cache and so also
-            // scans that cache dir -- NPatch runs from the normal installed base.apk and only
+            // scans that cache dir -- MKPatch runs from the normal installed base.apk and only
             // redirects *reads* to origin.apk, so the app's own code is always under the install
             // dir. A library outside it is a system lib (libc, ART, the linker) and left alone.
             if (g_app_dir_prefix.empty() ||
@@ -147,7 +147,7 @@ namespace lspd {
             }
             // Our own injected libs sit under the install dir too; scanning them would instrument
             // the very syscalls the handler and Dobby themselves run on.
-            if (n.find("libnpatch") != std::string_view::npos ||
+            if (n.find("libmkpatch") != std::string_view::npos ||
                 n.find("libdobby") != std::string_view::npos) {
                 return 0;
             }

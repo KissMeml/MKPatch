@@ -3,13 +3,13 @@
 -renamesourcefileattribute SourceFile
 
 # Native code loads this entry by its original binary name and invokes onLoad().
--keep class top.nkbe.npatch.loader.LSPApplication {
+-keep class top.mkpatch.loader.LSPApplication {
     public static void onLoad();
 }
 
 # Gson serializes/deserializes these by field name across patcher, manager and loader.
--keep class top.nkbe.npatch.share.PatchConfig { *; }
--keep class top.nkbe.npatch.share.LSPConfig { *; }
+-keep class top.mkpatch.share.PatchConfig { *; }
+-keep class top.mkpatch.share.LSPConfig { *; }
 
 # JNI registration uses literal bridge class names.
 -keep class org.lsposed.lspd.nativebridge.** { *; }
@@ -35,13 +35,13 @@
 # Preserve all Vector framework, IPC, bridge and implementation classes
 -keep class org.matrix.vector.** { *; }
 
-# Preserve NPatch loader, service and specific utility classes
--keep class top.nkbe.npatch.loader.** { *; }
--keep class top.nkbe.npatch.service.** { *; }
--keep class top.nkbe.npatch.util.LocalInjectedModuleService { *; }
--keep class top.nkbe.npatch.util.ManagerRemoteServiceBridge { *; }
--keep class top.nkbe.npatch.util.ModuleLoader { *; }
--keep class top.nkbe.npatch.util.NPatchRemoteStore { *; }
+# Preserve MKPatch loader, service and specific utility classes
+-keep class top.mkpatch.loader.** { *; }
+-keep class top.mkpatch.service.** { *; }
+-keep class top.mkpatch.util.LocalInjectedModuleService { *; }
+-keep class top.mkpatch.util.ManagerRemoteServiceBridge { *; }
+-keep class top.mkpatch.util.ModuleLoader { *; }
+-keep class top.mkpatch.util.MKPatchRemoteStore { *; }
 
 -dontwarn android.content.res.Resources
 -dontwarn android.content.res.Resources$Theme

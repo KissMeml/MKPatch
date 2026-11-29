@@ -15,7 +15,7 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
             proguardFiles("proguard-rules.pro")
         }
     }
-    namespace = "top.nkbe.npatch.metaloader"
+    namespace = "top.mkpatch.metaloader"
 }
 
 androidComponents.onVariants { variant ->
@@ -27,7 +27,7 @@ androidComponents.onVariants { variant ->
     } else {
         buildDirProvider.dir("intermediates/dex/$variantLowered/mergeDex$variantCapped")
     }
-    val copyDestination = rootProject.layout.projectDirectory.dir("out/assets/${variant.name}/npatch")
+    val copyDestination = rootProject.layout.projectDirectory.dir("out/assets/${variant.name}/mkpatch")
     val outDirLabel = rootProject.layout.projectDirectory.dir("out").asFile.path
 
     val copyDexTask = tasks.register<Copy>("copyDex$variantCapped") {
@@ -48,5 +48,5 @@ androidComponents.onVariants { variant ->
 dependencies {
     compileOnly("vector:stubs")
     implementation(projects.share.java)
-    implementation(npatch.hiddenapibypass)
+    implementation(mkpatch.hiddenapibypass)
 }

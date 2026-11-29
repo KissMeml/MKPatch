@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "top.nkbe.npatch.share"
+    namespace = "top.mkpatch.share"
 
     buildFeatures {
         androidResources = false

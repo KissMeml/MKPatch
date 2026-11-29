@@ -45,7 +45,7 @@ extensions.configure<com.android.build.api.dsl.ApplicationExtension> {
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
-    namespace = "top.nkbe.npatch.loader"
+    namespace = "top.mkpatch.loader"
 }
 
 androidComponents.onVariants { variant ->
@@ -57,7 +57,7 @@ androidComponents.onVariants { variant ->
         layout.buildDirectory.dir("intermediates/dex/$variantLowered/mergeDex$variantCapped")
     }
 
-    val assetsDir = rootProject.layout.projectDirectory.dir("out/assets/${variant.name}/npatch").asFile
+    val assetsDir = rootProject.layout.projectDirectory.dir("out/assets/${variant.name}/mkpatch").asFile
     val outDirLabel = rootProject.layout.projectDirectory.dir("out").asFile.path
 
     val copyDexTask = tasks.register<Copy>("copyDex$variantCapped") {
@@ -77,7 +77,7 @@ androidComponents.onVariants { variant ->
         from(
             fileTree(
                 "dir" to layout.buildDirectory.dir("intermediates/stripped_native_libs/${variant.name}/strip${variantCapped}DebugSymbols/out/lib"),
-                "include" to listOf("**/libnpatch.so")
+                "include" to listOf("**/libmkpatch.so")
             )
         )
         into(File(assetsDir, "so"))
@@ -101,7 +101,7 @@ dependencies {
     implementation("vector:legacy")
     implementation(projects.share.android)
     implementation(projects.share.java)
-    implementation(npatch.hiddenapibypass)
+    implementation(mkpatch.hiddenapibypass)
 
     implementation(libs.gson)
     testImplementation("junit:junit:4.13.2")

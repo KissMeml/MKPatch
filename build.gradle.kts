@@ -13,9 +13,9 @@ import org.gradle.kotlin.dsl.extra
 plugins {
     alias(libs.plugins.agp.lib) apply false
     alias(libs.plugins.agp.app) apply false
-    alias(npatch.plugins.compose.compiler) apply false
-    alias(npatch.plugins.kotlin.android) apply false
-    alias(npatch.plugins.kotlin.jvm) apply false
+    alias(mkpatch.plugins.compose.compiler) apply false
+    alias(mkpatch.plugins.kotlin.android) apply false
+    alias(mkpatch.plugins.kotlin.jvm) apply false
 }
 
 abstract class GitCommitCountValueSource : ValueSource<Int, GitCommitCountValueSource.Parameters> {
@@ -62,7 +62,7 @@ val coreCommitCount = providers.of(GitCommitCountValueSource::class) {
     parameters.fallback.set(3111)
 }.get()
 
-val defaultManagerPackageName by extra("top.nkbe.npatch")
+val defaultManagerPackageName by extra("top.mkpatch")
 val apiCode by extra(102)
 val verCode by extra(commitCount)
 val verName by extra("1.1.0")
@@ -82,7 +82,7 @@ tasks.register<Delete>("clean") {
 
 listOf("Debug", "Release").forEach { variant ->
     tasks.register("build$variant") {
-        description = "Build NPatch with $variant"
+        description = "Build MKPatch with $variant"
         dependsOn(tasks.findByPath(":jar:build$variant") ?: "jar:build$variant")
         dependsOn(tasks.findByPath(":manager:build$variant") ?: "manager:build$variant")
     }

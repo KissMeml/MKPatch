@@ -11,21 +11,21 @@
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
 -keep class com.beust.jcommander.** { *; }
 -keep interface com.beust.jcommander.** { *; }
--keep class top.nkbe.npatch.patch.NPatch { *; }
--keepclassmembers class top.nkbe.npatch.patch.NPatch {
+-keep class top.mkpatch.patch.MKPatch { *; }
+-keepclassmembers class top.mkpatch.patch.MKPatch {
     @com.beust.jcommander.Parameter <fields>;
 }
 
--keepclassmembers class top.nkbe.npatch.database.dao.** { *; }
--keep class top.nkbe.npatch.database.entity.** { *; }
--keep class top.nkbe.npatch.manager.ConfigProvider { *; }
--keep class top.nkbe.npatch.Patcher$Options { *; }
--keep class top.nkbe.npatch.share.LSPConfig { *; }
--keep class top.nkbe.npatch.share.PatchConfig { *; }
+-keepclassmembers class top.mkpatch.database.dao.** { *; }
+-keep class top.mkpatch.database.entity.** { *; }
+-keep class top.mkpatch.manager.ConfigProvider { *; }
+-keep class top.mkpatch.Patcher$Options { *; }
+-keep class top.mkpatch.share.LSPConfig { *; }
+-keep class top.mkpatch.share.PatchConfig { *; }
 -keep class org.lsposed.lspd.nativebridge.** { *; }
 -keep class org.lsposed.hiddenapibypass.** { *; }
--keep class top.nkbe.npatch.loader.SigBypass { *; }
--keep class top.nkbe.npatch.ShizukuService { <init>(); }
+-keep class top.mkpatch.loader.SigBypass { *; }
+-keep class top.mkpatch.ShizukuService { <init>(); }
 -dontwarn com.google.auto.value.AutoValue$Builder
 -dontwarn com.google.auto.value.AutoValue
 -dontwarn org.lsposed.hiddenapibypass.**
@@ -33,11 +33,11 @@
 -dontwarn retrofit2.**
 -dontwarn okio.**
 
--keep class nkbe.util.NeoPackageManager$AppInfo { *; }
--keep class nkbe.util.NeoPackageManager$PatchedType { *; }
--keep class nkbe.util.ModuleMetadataSnapshot { *; }
--keep class nkbe.util.ModulePipeline { *; }
--keep class top.nkbe.npatch.config.KeystorePreset { *; }
+-keep class mkpatch.util.NeoPackageManager$AppInfo { *; }
+-keep class mkpatch.util.NeoPackageManager$PatchedType { *; }
+-keep class mkpatch.util.ModuleMetadataSnapshot { *; }
+-keep class mkpatch.util.ModulePipeline { *; }
+-keep class top.mkpatch.config.KeystorePreset { *; }
 
 -dontwarn top.nkbe.nza.**
 -keep class top.nkbe.nza.** {
@@ -65,7 +65,7 @@
     public protected *;
 }
 
--keep class top.nkbe.npatch.patch.** {
+-keep class top.mkpatch.patch.** {
     public protected *;
 }
 
