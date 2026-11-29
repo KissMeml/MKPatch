@@ -43,9 +43,9 @@ android {
             System.getenv("MKPATCH_MANAGER_SIGNATURE_SHA256")
                 ?: project.findProperty("mkpatchManagerSignatureSha256")?.toString()
                 ?: listOf(
-                    "DB73788534AFFC4BFA3AE16040A2D3A2",
-                    "C2B63EDEA1E07F3A1CF9AFF4DD0995A8",
-                ).joinToString("")
+                    "DB73788534AFFC4BFA3AE16040A2D3A2C2B63EDEA1E07F3A1CF9AFF4DD0995A8",
+                    "F3154AE0ACC3AFABA322AA6F1D3A77DF832B0EDF8728D4EED5C666E2AD026D73",
+                ).joinToString(",")
             )
             .split(',', ';', ' ', '\n', '\r', '\t')
             .map { it.trim().uppercase(Locale.ROOT) }
