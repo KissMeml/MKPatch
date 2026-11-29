@@ -704,8 +704,8 @@ fun AppearanceSettings() {
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 val colorPalettes = listOf(
-                    DEFAULT_CUSTOM_COLOR to stringResource(R.string.settings_color_cherry_blossom),
-                    0xFF007AFF to stringResource(R.string.settings_color_default_blue),
+                    DEFAULT_CUSTOM_COLOR to stringResource(R.string.settings_color_default_blue),
+                    0xFFF27297 to stringResource(R.string.settings_color_cherry_blossom),
                     0xFF34C759 to stringResource(R.string.settings_color_fresh_green),
                     0xFFAF52DE to stringResource(R.string.settings_color_elegant_purple),
                     0xFFFF9500 to stringResource(R.string.settings_color_vibrant_orange),

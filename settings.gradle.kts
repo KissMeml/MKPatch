@@ -25,7 +25,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "NPatch"
+rootProject.name = "MKPatch"
 include(
     ":jar",
     ":manager",

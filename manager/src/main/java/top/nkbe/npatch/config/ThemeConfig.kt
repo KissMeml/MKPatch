@@ -30,7 +30,7 @@ data class ThemeSettings(
     val cardBackgroundAlphaPercent: Int,
 )
 
-const val DEFAULT_CUSTOM_COLOR = 0xFFF27297.toInt()
+const val DEFAULT_CUSTOM_COLOR = 0xFF3482FF.toInt()
 const val CARD_BACKGROUND_ALPHA_MIN = 10
 const val CARD_BACKGROUND_ALPHA_MAX = 91
 const val DEFAULT_CARD_BACKGROUND_ALPHA_PERCENT = 60
