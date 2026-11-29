@@ -864,6 +864,7 @@ private fun KeyStore() {
 
     val keyStoreItems = listOf(
         "MKPatch",
+        "NPatch",
         "FPA",
         stringResource(R.string.settings_keystore_custom)
     )
@@ -881,12 +882,11 @@ private fun KeyStore() {
         },
         onSelectedIndexChange = { index ->
             selectedIndex = index
-            if (index == 0) {
-                scope.launch { MyKeyStore.reset() }
-            } else if (index == 1) {
-                scope.launch { MyKeyStore.setBuiltinFpa() }
-            } else {
-                showDialog.value = true
+            when (index) {
+                0 -> scope.launch { MyKeyStore.reset() }
+                1 -> scope.launch { MyKeyStore.setBuiltinNpatch() }
+                2 -> scope.launch { MyKeyStore.setBuiltinFpa() }
+                else -> showDialog.value = true
             }
         }
     )
@@ -1041,8 +1041,9 @@ private fun KeyStore() {
 private fun keyStorePresetIndex(preset: KeystorePreset): Int {
     return when (preset) {
         KeystorePreset.MKPATCH -> 0
-        KeystorePreset.FPA -> 1
-        KeystorePreset.CUSTOM -> 2
+        KeystorePreset.NPATCH -> 1
+        KeystorePreset.FPA -> 2
+        KeystorePreset.CUSTOM -> 3
     }
 }
 

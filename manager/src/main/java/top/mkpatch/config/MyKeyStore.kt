@@ -7,6 +7,7 @@ import java.io.File
 
 enum class KeystorePreset(val prefValue: String) {
     MKPATCH("mkpatch"),
+    NPATCH("npatch"),
     FPA("fpa"),
     CUSTOM("custom");
 
@@ -36,10 +37,18 @@ object MyKeyStore {
 
     suspend fun reset() {
         installBuiltin("mkpatch.key")
+        Configs.keyStorePassword = "mkpatch2026"
+        Configs.keyStoreAlias = "mkpatch"
+        Configs.keyStoreAliasPassword = "mkpatch2026"
+        Configs.keyStorePreset = KeystorePreset.MKPATCH
+    }
+
+    suspend fun setBuiltinNpatch() {
+        installBuiltin("npatch.key")
         Configs.keyStorePassword = "123456"
         Configs.keyStoreAlias = "key0"
         Configs.keyStoreAliasPassword = "123456"
-        Configs.keyStorePreset = KeystorePreset.MKPATCH
+        Configs.keyStorePreset = KeystorePreset.NPATCH
     }
 
     suspend fun setBuiltinFpa() {

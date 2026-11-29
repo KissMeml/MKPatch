@@ -127,7 +127,8 @@ object Patcher {
                     add("--extract-libs")
                 }
                 when (Configs.keyStorePreset) {
-                    KeystorePreset.MKPATCH -> add("-npa")
+                    KeystorePreset.MKPATCH -> add("-mkp")
+                    KeystorePreset.NPATCH -> add("-npa")
                     KeystorePreset.FPA -> add("-fpa")
                     KeystorePreset.CUSTOM -> addAll(arrayOf("-k", MyKeyStore.file.path, Configs.keyStorePassword, Configs.keyStoreAlias, Configs.keyStoreAliasPassword))
                 }

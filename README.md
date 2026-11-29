@@ -42,6 +42,8 @@ java -jar MKPatch-v<verName>-<verCode>-release.jar --manager target.apk
 
 Run the jar with `--help` for the full argument list.
 
+Built-in signing keys: `-mkp` / `--mkpatch-keystore` (MKPatch, default), `-npa` / `--npatch-keystore` (NPatch) and `-fpa` / `--fpa-keystore` (FPA). Use `-k` to load your own BKS keystore. The same choices are available in **Settings → Signature keystore**.
+
 ## Star History
 
 [![Star History Chart](https://api.star-history.com/svg?repos=KissMeml/MKPatch&type=Date)](https://star-history.com/#KissMeml/MKPatch&Date)

@@ -65,8 +65,10 @@ public class MKPatch {
         }
     }
 
-    private static final String MKPATCH_KEYSTORE_PASSWORD_ENC = "a2hpbm9s";
-    private static final String MKPATCH_KEY_ALIAS_ENC = "MT8jag==";
+    private static final String MKPATCH_KEYSTORE_PASSWORD_ENC = "NzEqOy45MmhqaGw=";
+    private static final String MKPATCH_KEY_ALIAS_ENC = "NzEqOy45Mg==";
+    private static final String NPATCH_KEYSTORE_PASSWORD_ENC = "a2hpbm9s";
+    private static final String NPATCH_KEY_ALIAS_ENC = "MT8jag==";
     private static final String FPA_KEYSTORE_PASSWORD_ENC = "a2hpbm9sbWI=";
     private static final String FPA_KEY_ALIAS_ENC = "Oyoq";
     private static final int SECRET_XOR_KEY = 0x5a;
@@ -129,8 +131,11 @@ public class MKPatch {
     @Parameter(names = {"-k", "--keystore"}, arity = 4, description = "Set custom signature keystore. Followed by 4 arguments: keystore path, keystore password, keystore alias, keystore alias password")
     private List<String> keystoreArgs = null;
 
-    @Parameter(names = {"-npa", "--mkpatch-keystore"}, description = "Use built-in MKPatch keystore")
+    @Parameter(names = {"-mkp", "--mkpatch-keystore"}, description = "Use built-in MKPatch keystore (default)")
     private boolean useMkpatchKeystore = false;
+
+    @Parameter(names = {"-npa", "--npatch-keystore"}, description = "Use built-in NPatch keystore")
+    private boolean useNpatchKeystore = false;
 
     @Parameter(names = {"-fpa", "--fpa-keystore"}, description = "Use built-in FPA keystore")
     private boolean useFpaKeystore = false;
@@ -187,12 +192,13 @@ public class MKPatch {
             logger.e("Should not use --embed and --manager at the same time\n");
             help = true;
         }
-        if (keystoreArgs != null && (useMkpatchKeystore || useFpaKeystore)) {
-            logger.e("Cannot use -k with -npa or -fpa\n");
+        int builtinKeystores = (useMkpatchKeystore ? 1 : 0) + (useNpatchKeystore ? 1 : 0) + (useFpaKeystore ? 1 : 0);
+        if (keystoreArgs != null && builtinKeystores > 0) {
+            logger.e("Cannot use -k with -mkp, -npa or -fpa\n");
             help = true;
         }
-        if (useMkpatchKeystore && useFpaKeystore) {
-            logger.e("Cannot use -npa and -fpa at the same time\n");
+        if (builtinKeystores > 1) {
+            logger.e("Cannot use -mkp, -npa and -fpa at the same time\n");
             help = true;
         }
         if (!useManager && sigbypassLevel > Constants.SIGBYPASS_HIGH) {
@@ -319,15 +325,18 @@ public class MKPatch {
         SignatureKey signatureKey;
         try {
             var keyStore = KeyStore.getInstance("BKS");
-            if (useMkpatchKeystore || (!useFpaKeystore && keystoreArgs == null)) {
-                logger.i("Signing apk with built-in MKPatch keystore (V2+V3, minSdk " + effectiveMinSdk + ")...");
-                signatureKey = loadBuiltinKey(keyStore, "assets/mkpatch.key", MKPATCH_KEYSTORE_PASSWORD_ENC, MKPATCH_KEY_ALIAS_ENC);
+            if (useNpatchKeystore) {
+                logger.i("Signing apk with built-in NPatch keystore (V2+V3, minSdk " + effectiveMinSdk + ")...");
+                signatureKey = loadBuiltinKey(keyStore, "assets/npatch.key", NPATCH_KEYSTORE_PASSWORD_ENC, NPATCH_KEY_ALIAS_ENC);
             } else if (useFpaKeystore) {
                 logger.i("Signing apk with built-in FPA keystore (V2+V3, minSdk " + effectiveMinSdk + ")...");
                 signatureKey = loadBuiltinKey(keyStore, "assets/fpa_app.key", FPA_KEYSTORE_PASSWORD_ENC, FPA_KEY_ALIAS_ENC);
-            } else {
+            } else if (keystoreArgs != null) {
                 logger.i("Signing apk with custom keystore (V2+V3, minSdk " + effectiveMinSdk + ")...");
                 signatureKey = loadCustomKey(keystoreArgs);
+            } else {
+                logger.i("Signing apk with built-in MKPatch keystore (V2+V3, minSdk " + effectiveMinSdk + ")...");
+                signatureKey = loadBuiltinKey(keyStore, "assets/mkpatch.key", MKPATCH_KEYSTORE_PASSWORD_ENC, MKPATCH_KEY_ALIAS_ENC);
             }
         } catch (Exception e) {
             throw new PatchError("Failed to load signing key", e);
