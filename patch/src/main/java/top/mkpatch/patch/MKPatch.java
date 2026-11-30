@@ -493,9 +493,10 @@ public class MKPatch {
                 logger.i("Adding native lib...");
                 for (String arch : ARCHES) {
                     String entryName = "assets/mkpatch/so/" + arch + "/" + config.soName;
-                    try (var is = getClass().getClassLoader().getResourceAsStream(entryName)) {
+                    String resourceName = "assets/mkpatch/so/" + arch + "/libmkpatch.so";
+                    try (var is = getClass().getClassLoader().getResourceAsStream(resourceName)) {
                         if (is == null) {
-                            throw new PatchError("Fatal: Could not find " + entryName + " in the patcher resources!");
+                            throw new PatchError("Fatal: Could not find " + resourceName + " in the patcher resources!");
                         }
                         zipMaker.setMethod(ZipMaker.METHOD_STORED);
                         zipMaker.putNextEntry(entryName);
