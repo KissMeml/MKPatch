@@ -682,33 +682,24 @@ public class MKPatch {
     }
 
     /**
-     * xpatch-style preflight: refuse to patch an APK that already contains
-     * MKPatch's injected classes. Re-patching a patched APK otherwise creates
-     * duplicate or shadowed classes that crash before the loader starts.
+     * xpatch-style preflight: refuse to patch an APK that already carries
+     * MKPatch's injected assets (config, loader or native library). Checking
+     * entry names avoids false positives from apps that merely reference the
+     * loader class names in their own dex.
      */
     private void assertNoInjectedNamespaces(File apk) throws IOException {
-        String[] markers = {
-                "top/mkpatch/metaloader/LSPAppComponentFactoryStub",
-                "top/mkpatch/loader/impl/",
-                "top/mkpatch/metaloader/impl/",
-        };
         try (var zip = new ZipFile(apk)) {
             for (var entry : zip.getEntries()) {
-                if (!isDexEntry(entry.getName())) continue;
-                String dex;
-                try (var in = zip.getInputStream(entry)) {
-                    var out = new ByteArrayOutputStream();
-                    byte[] buffer = new byte[64 * 1024];
-                    int read;
-                    while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
-                    dex = new String(out.toByteArray(), StandardCharsets.ISO_8859_1);
-                }
-                for (String marker : markers) {
-                    if (dex.contains(marker)) {
-                        throw new PatchError(
-                                "The selected APK already contains MKPatch loader classes. "
-                                        + "Select the original, unpatched APK.");
-                    }
+                String name = entry.getName();
+                if (name.equals("assets/mkpatch/config.json")
+                        || name.equals("assets/mkpatch/loader.bin")
+                        || name.equals("assets/mkpatch/metaloader.dex")
+                        || name.equals("assets/mkpatch/origin.apk")
+                        || name.startsWith("assets/mkpatch/modules/")
+                        || name.startsWith("assets/mkpatch/so/")) {
+                    throw new PatchError(
+                            "The selected APK already contains MKPatch loader assets. "
+                                    + "Select the original, unpatched APK.");
                 }
             }
         }
