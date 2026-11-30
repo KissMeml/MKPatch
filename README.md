@@ -4,6 +4,8 @@
 
 > Rootless Xposed framework powered by Vector core.
 
+Official website / 官网：<https://kissmeml.github.io/MKPatch-site/>
+
 ## Introduction
 
 MKPatch patches an Xposed loader and the [Vector](https://github.com/Nk-Be/Vector) core directly into the target APK, allowing Xposed modules to run seamlessly without Root privileges or system modifications. The patched APK carries its own loader and native core, with no extra extraction required at runtime.

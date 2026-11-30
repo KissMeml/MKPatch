@@ -511,8 +511,8 @@ private fun Context.openUri(uri: String) {
     startActivity(Intent(Intent.ACTION_VIEW, uri.toUri()))
 }
 
-private const val ABOUT_WEBSITE_URL = "https://github.com/KissMeml/MKPatch"
-private const val ABOUT_WEBSITE_LABEL = "github.com/KissMeml/MKPatch"
+private const val ABOUT_WEBSITE_URL = "https://kissmeml.github.io/MKPatch-site/"
+private const val ABOUT_WEBSITE_LABEL = "kissmeml.github.io/MKPatch-site"
 private const val GITHUB_URL = "https://github.com/KissMeml/MKPatch"
 private const val TELEGRAM_URL = "https://t.me/mkpatch"
 private const val AUTHOR_GITHUB_URL = "https://github.com/KissMeml"

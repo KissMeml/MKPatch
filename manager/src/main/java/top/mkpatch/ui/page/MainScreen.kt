@@ -19,6 +19,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -27,16 +28,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
+import android.content.Context
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import top.mkpatch.BuildConfig
+import top.mkpatch.R
+import top.mkpatch.network.UpdateChecker
+import top.mkpatch.ui.component.DialogButtonBar
+import top.mkpatch.ui.component.DialogButtonBarAction
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.basic.NavigationBar
+import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.basic.NavigationBarItem
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -76,6 +86,9 @@ fun MainScreen(
     var dragOriginPage by remember { mutableIntStateOf(-1) }
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
+    val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
+    var updateInfo by remember { mutableStateOf<UpdateChecker.Info?>(null) }
     val density = LocalDensity.current
     val useFloatingGlassBottomBar = LocalFloatingGlassBottomBar.current
     val useFloatingGlassBottomBarBlur = LocalFloatingGlassBottomBarBlur.current
@@ -147,6 +160,14 @@ fun MainScreen(
         snapshotFlow { pagerState.settledPage }
             .distinctUntilChanged()
             .collect(onSelectedTabChange)
+    }
+
+    LaunchedEffect(Unit) {
+        val prefs = context.getSharedPreferences("update_check", Context.MODE_PRIVATE)
+        val info = runCatching { UpdateChecker.check() }.getOrNull() ?: return@LaunchedEffect
+        if (info.isNewer() && prefs.getLong("last_prompted", 0L) < info.versionCode) {
+            updateInfo = info
+        }
     }
 
     CompositionLocalProvider(
@@ -258,6 +279,43 @@ fun MainScreen(
                     )
                     MainTab.Settings -> SettingsScreen()
                 }
+            }
+        }
+
+        val pendingUpdate = updateInfo
+        if (pendingUpdate != null) {
+            OverlayDialog(
+                title = stringResource(R.string.update_available_title, pendingUpdate.versionName),
+                summary = stringResource(
+                    R.string.update_available_summary,
+                    BuildConfig.VERSION_NAME,
+                    pendingUpdate.versionName,
+                    pendingUpdate.notes,
+                ),
+                show = true,
+                onDismissRequest = { updateInfo = null },
+            ) {
+                DialogButtonBar(
+                    negative = DialogButtonBarAction(
+                        text = stringResource(R.string.update_later),
+                        onClick = { updateInfo = null },
+                    ),
+                    positive = DialogButtonBarAction(
+                        text = stringResource(R.string.update_now),
+                        onClick = {
+                            context.getSharedPreferences("update_check", Context.MODE_PRIVATE)
+                                .edit()
+                                .putLong("last_prompted", pendingUpdate.versionCode)
+                                .apply()
+                            runCatching {
+                                uriHandler.openUri(
+                                    pendingUpdate.url.ifBlank { "https://t.me/mkpatch" }
+                                )
+                            }
+                            updateInfo = null
+                        },
+                    ),
+                )
             }
         }
     }

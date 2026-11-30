@@ -2,6 +2,7 @@ package top.mkpatch.ui.page
 
 import android.app.Activity
 import android.content.Intent
+import android.widget.Toast
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -57,6 +58,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -78,8 +80,10 @@ import top.mkpatch.config.ThemeSettings
 import top.mkpatch.config.dataStore
 import top.mkpatch.manager.ManagerCacheCleaner
 import top.mkpatch.manager.ManagerLogger
+import top.mkpatch.BuildConfig
 import top.mkpatch.network.DnsProvider
 import top.mkpatch.network.NetworkDns
+import top.mkpatch.network.UpdateChecker
 import top.mkpatch.ui.activity.MainActivity
 import top.mkpatch.ui.component.MKPatchScaffold
 import top.mkpatch.config.DEFAULT_CUSTOM_COLOR
@@ -192,6 +196,7 @@ fun SettingsScreen() {
                 WelcomeGuide()
                 StorageDirectory()
                 ClearManagerCache()
+                UpdatePreference()
             }
             Spacer(Modifier.height(bottomContentPadding))
         }
@@ -1063,6 +1068,73 @@ private fun keyStorePresetIndex(preset: KeystorePreset): Int {
         KeystorePreset.NPATCH -> 1
         KeystorePreset.FPA -> 2
         KeystorePreset.CUSTOM -> 3
+    }
+}
+
+@Composable
+private fun UpdatePreference() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val uriHandler = LocalUriHandler.current
+    var checking by remember { mutableStateOf(false) }
+    var updateInfo by remember { mutableStateOf<UpdateChecker.Info?>(null) }
+    val currentVersion = BuildConfig.VERSION_NAME
+
+    ArrowPreference(
+        title = stringResource(R.string.settings_check_update),
+        summary = if (checking) {
+            stringResource(R.string.update_checking)
+        } else {
+            stringResource(R.string.settings_check_update_summary, currentVersion)
+        },
+        onClick = {
+            if (checking) return@ArrowPreference
+            checking = true
+            scope.launch {
+                try {
+                    val info = UpdateChecker.check()
+                    if (info != null && info.isNewer()) {
+                        updateInfo = info
+                    } else {
+                        Toast.makeText(context, R.string.update_latest, Toast.LENGTH_SHORT).show()
+                    }
+                } catch (_: Throwable) {
+                    Toast.makeText(context, R.string.update_check_failed, Toast.LENGTH_SHORT).show()
+                } finally {
+                    checking = false
+                }
+            }
+        },
+    )
+
+    val info = updateInfo
+    if (info != null) {
+        OverlayDialog(
+            title = stringResource(R.string.update_available_title, info.versionName),
+            summary = stringResource(
+                R.string.update_available_summary,
+                currentVersion,
+                info.versionName,
+                info.notes,
+            ),
+            show = true,
+            onDismissRequest = { updateInfo = null },
+        ) {
+            DialogButtonBar(
+                negative = DialogButtonBarAction(
+                    text = stringResource(R.string.update_later),
+                    onClick = { updateInfo = null },
+                ),
+                positive = DialogButtonBarAction(
+                    text = stringResource(R.string.update_now),
+                    onClick = {
+                        val url = info.url.ifBlank { "https://t.me/mkpatch" }
+                        runCatching { uriHandler.openUri(url) }
+                        updateInfo = null
+                    },
+                ),
+            )
+        }
     }
 }
 
