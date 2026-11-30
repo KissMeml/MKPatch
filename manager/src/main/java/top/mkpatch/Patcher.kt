@@ -130,6 +130,7 @@ object Patcher {
                     KeystorePreset.MKPATCH -> add("-mkp")
                     KeystorePreset.NPATCH -> add("-npa")
                     KeystorePreset.FPA -> add("-fpa")
+                    KeystorePreset.XPATCH -> add("-xp")
                     KeystorePreset.CUSTOM -> addAll(arrayOf("-k", MyKeyStore.file.path, Configs.keyStorePassword, Configs.keyStoreAlias, Configs.keyStoreAliasPassword))
                 }
                 addAll(actualApks)

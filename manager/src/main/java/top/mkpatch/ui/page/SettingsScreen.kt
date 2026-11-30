@@ -891,6 +891,7 @@ private fun KeyStore() {
         "MKPatch",
         "NPatch",
         "FPA",
+        "XPatch",
         stringResource(R.string.settings_keystore_custom)
     )
     var selectedIndex by remember { mutableStateOf(keyStorePresetIndex(currentPreset)) }
@@ -911,6 +912,7 @@ private fun KeyStore() {
                 0 -> scope.launch { MyKeyStore.reset() }
                 1 -> scope.launch { MyKeyStore.setBuiltinNpatch() }
                 2 -> scope.launch { MyKeyStore.setBuiltinFpa() }
+                3 -> scope.launch { MyKeyStore.setBuiltinXpatch() }
                 else -> showDialog.value = true
             }
         }
@@ -1068,7 +1070,8 @@ private fun keyStorePresetIndex(preset: KeystorePreset): Int {
         KeystorePreset.MKPATCH -> 0
         KeystorePreset.NPATCH -> 1
         KeystorePreset.FPA -> 2
-        KeystorePreset.CUSTOM -> 3
+        KeystorePreset.XPATCH -> 3
+        KeystorePreset.CUSTOM -> 4
     }
 }
 

@@ -9,6 +9,7 @@ enum class KeystorePreset(val prefValue: String) {
     MKPATCH("mkpatch"),
     NPATCH("npatch"),
     FPA("fpa"),
+    XPATCH("xpatch"),
     CUSTOM("custom");
 
     companion object {
@@ -57,6 +58,14 @@ object MyKeyStore {
         Configs.keyStoreAlias = "app"
         Configs.keyStoreAliasPassword = "12345678"
         Configs.keyStorePreset = KeystorePreset.FPA
+    }
+
+    suspend fun setBuiltinXpatch() {
+        installBuiltin("xp.key")
+        Configs.keyStorePassword = "xp2026"
+        Configs.keyStoreAlias = "xp"
+        Configs.keyStoreAliasPassword = "xp2026"
+        Configs.keyStorePreset = KeystorePreset.XPATCH
     }
 
     suspend fun setCustom(password: String, alias: String, aliasPassword: String) {

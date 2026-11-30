@@ -71,6 +71,8 @@ public class MKPatch {
     private static final String NPATCH_KEY_ALIAS_ENC = "MT8jag==";
     private static final String FPA_KEYSTORE_PASSWORD_ENC = "a2hpbm9sbWI=";
     private static final String FPA_KEY_ALIAS_ENC = "Oyoq";
+    private static final String XPATCH_KEYSTORE_PASSWORD_ENC = "Iipoamhs";
+    private static final String XPATCH_KEY_ALIAS_ENC = "Iio=";
     private static final int SECRET_XOR_KEY = 0x5a;
 
     static class PatchError extends Error {
@@ -140,6 +142,9 @@ public class MKPatch {
     @Parameter(names = {"-fpa", "--fpa-keystore"}, description = "Use built-in FPA keystore")
     private boolean useFpaKeystore = false;
 
+    @Parameter(names = {"-xp", "--xpatch-keystore"}, description = "Use built-in XPatch keystore")
+    private boolean useXpatchKeystore = false;
+
     @Parameter(names = {"--manager"}, description = "Use manager (Cannot work with embedding modules)")
     private boolean useManager = false;
 
@@ -192,13 +197,14 @@ public class MKPatch {
             logger.e("Should not use --embed and --manager at the same time\n");
             help = true;
         }
-        int builtinKeystores = (useMkpatchKeystore ? 1 : 0) + (useNpatchKeystore ? 1 : 0) + (useFpaKeystore ? 1 : 0);
+        int builtinKeystores = (useMkpatchKeystore ? 1 : 0) + (useNpatchKeystore ? 1 : 0)
+                + (useFpaKeystore ? 1 : 0) + (useXpatchKeystore ? 1 : 0);
         if (keystoreArgs != null && builtinKeystores > 0) {
-            logger.e("Cannot use -k with -mkp, -npa or -fpa\n");
+            logger.e("Cannot use -k with -mkp, -npa, -fpa or -xp\n");
             help = true;
         }
         if (builtinKeystores > 1) {
-            logger.e("Cannot use -mkp, -npa and -fpa at the same time\n");
+            logger.e("Cannot use -mkp, -npa, -fpa and -xp at the same time\n");
             help = true;
         }
         if (!useManager && sigbypassLevel > Constants.SIGBYPASS_HIGH) {
@@ -333,6 +339,9 @@ public class MKPatch {
             } else if (useFpaKeystore) {
                 logger.i("Signing apk with built-in FPA keystore (V2+V3, minSdk " + effectiveMinSdk + ")...");
                 signatureKey = loadBuiltinKey(keyStore, "assets/fpa_app.key", FPA_KEYSTORE_PASSWORD_ENC, FPA_KEY_ALIAS_ENC);
+            } else if (useXpatchKeystore) {
+                logger.i("Signing apk with built-in XPatch keystore (V2+V3, minSdk " + effectiveMinSdk + ")...");
+                signatureKey = loadBuiltinKey(keyStore, "assets/xp.key", XPATCH_KEYSTORE_PASSWORD_ENC, XPATCH_KEY_ALIAS_ENC);
             } else if (keystoreArgs != null) {
                 logger.i("Signing apk with custom keystore (V2+V3, minSdk " + effectiveMinSdk + ")...");
                 signatureKey = loadCustomKey(keystoreArgs);
