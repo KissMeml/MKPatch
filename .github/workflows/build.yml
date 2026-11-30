@@ -101,6 +101,10 @@ jobs:
     - name: 使用 Gradle 構建
       run: ./gradlew buildAll
 
+    - name: 驗證載入器命名空間
+      shell: bash
+      run: bash scripts/check-loader-namespaces.sh
+
     - name: 上傳 Release Artifact
       uses: actions/upload-artifact@v7
       with:
