@@ -19,3 +19,8 @@ libxposed
 /out
 /.idea
 *.log
+*.jks
+*.keystore
+*.p12
+key.jks
+/release/

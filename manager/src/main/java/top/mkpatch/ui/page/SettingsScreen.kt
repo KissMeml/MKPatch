@@ -1093,14 +1093,12 @@ private fun UpdatePreference() {
             scope.launch {
                 try {
                     val info = UpdateChecker.check()
-                    android.util.Log.d("UpdatePref", "info=$info newer=${info?.isNewer()}")
                     if (info != null && info.isNewer()) {
                         updateInfo = info
                     } else {
                         Toast.makeText(context, R.string.update_latest, Toast.LENGTH_SHORT).show()
                     }
-                } catch (t: Throwable) {
-                    android.util.Log.e("UpdatePref", "check failed", t)
+                } catch (_: Throwable) {
                     Toast.makeText(context, R.string.update_check_failed, Toast.LENGTH_SHORT).show()
                 } finally {
                     checking = false
