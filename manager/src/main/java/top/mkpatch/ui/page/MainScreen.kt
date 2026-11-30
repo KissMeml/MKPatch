@@ -31,18 +31,20 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import android.content.Context
+import android.widget.Toast
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import top.mkpatch.BuildConfig
 import top.mkpatch.R
 import top.mkpatch.network.UpdateChecker
+import top.mkpatch.network.UpdateInstaller
 import top.mkpatch.ui.component.DialogButtonBar
 import top.mkpatch.ui.component.DialogButtonBarAction
+import top.mkpatch.ui.component.OverlayLoadingDialog
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.basic.NavigationBar
@@ -87,8 +89,9 @@ fun MainScreen(
     val scope = rememberCoroutineScope()
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
-    val uriHandler = LocalUriHandler.current
     var updateInfo by remember { mutableStateOf<UpdateChecker.Info?>(null) }
+    var updateInstalling by remember { mutableStateOf(false) }
+    var updatePhase by remember { mutableStateOf(UpdateInstaller.Phase.DOWNLOADING) }
     val density = LocalDensity.current
     val useFloatingGlassBottomBar = LocalFloatingGlassBottomBar.current
     val useFloatingGlassBottomBarBlur = LocalFloatingGlassBottomBarBlur.current
@@ -307,16 +310,37 @@ fun MainScreen(
                                 .edit()
                                 .putLong("last_prompted", pendingUpdate.versionCode)
                                 .apply()
-                            runCatching {
-                                uriHandler.openUri(
-                                    pendingUpdate.url.ifBlank { "https://t.me/mkpatch" }
-                                )
-                            }
                             updateInfo = null
+                            updateInstalling = true
+                            updatePhase = UpdateInstaller.Phase.DOWNLOADING
+                            scope.launch {
+                                val result = UpdateInstaller.downloadAndInstall(
+                                    context = context,
+                                    info = pendingUpdate,
+                                    onPhase = { updatePhase = it },
+                                )
+                                updateInstalling = false
+                                val text = context.getString(
+                                    if (result.success) R.string.update_install_success
+                                    else R.string.update_install_failed,
+                                ) + (result.message?.let { ": $it" } ?: "")
+                                Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+                            }
                         },
                     ),
                 )
             }
+        }
+
+        if (updateInstalling) {
+            OverlayLoadingDialog(
+                text = stringResource(
+                    if (updatePhase == UpdateInstaller.Phase.INSTALLING) R.string.update_installing
+                    else R.string.update_downloading,
+                ),
+                show = true,
+                onDismissRequest = {},
+            )
         }
     }
 }

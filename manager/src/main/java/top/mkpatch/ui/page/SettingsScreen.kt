@@ -58,7 +58,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -84,6 +83,7 @@ import top.mkpatch.BuildConfig
 import top.mkpatch.network.DnsProvider
 import top.mkpatch.network.NetworkDns
 import top.mkpatch.network.UpdateChecker
+import top.mkpatch.network.UpdateInstaller
 import top.mkpatch.ui.activity.MainActivity
 import top.mkpatch.ui.component.MKPatchScaffold
 import top.mkpatch.config.DEFAULT_CUSTOM_COLOR
@@ -112,6 +112,7 @@ import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.mkpatch.ui.component.DialogButtonBar
 import top.mkpatch.ui.component.DialogButtonBarAction
+import top.mkpatch.ui.component.OverlayLoadingDialog
 import top.mkpatch.ui.component.settings.SettingsEditor
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -1075,15 +1076,21 @@ private fun keyStorePresetIndex(preset: KeystorePreset): Int {
 private fun UpdatePreference() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val uriHandler = LocalUriHandler.current
     var checking by remember { mutableStateOf(false) }
     var updateInfo by remember { mutableStateOf<UpdateChecker.Info?>(null) }
+    var installing by remember { mutableStateOf(false) }
+    var phase by remember { mutableStateOf(UpdateInstaller.Phase.DOWNLOADING) }
     val currentVersion = BuildConfig.VERSION_NAME
 
     ArrowPreference(
         title = stringResource(R.string.settings_check_update),
         summary = if (checking) {
             stringResource(R.string.update_checking)
+        } else if (installing) {
+            stringResource(
+                if (phase == UpdateInstaller.Phase.INSTALLING) R.string.update_installing
+                else R.string.update_downloading,
+            )
         } else {
             stringResource(R.string.settings_check_update_summary, currentVersion)
         },
@@ -1128,13 +1135,37 @@ private fun UpdatePreference() {
                 positive = DialogButtonBarAction(
                     text = stringResource(R.string.update_now),
                     onClick = {
-                        val url = info.url.ifBlank { "https://t.me/mkpatch" }
-                        runCatching { uriHandler.openUri(url) }
                         updateInfo = null
+                        installing = true
+                        phase = UpdateInstaller.Phase.DOWNLOADING
+                        scope.launch {
+                            val result = UpdateInstaller.downloadAndInstall(
+                                context = context,
+                                info = info,
+                                onPhase = { phase = it },
+                            )
+                            installing = false
+                            val text = context.getString(
+                                if (result.success) R.string.update_install_success
+                                else R.string.update_install_failed,
+                            ) + (result.message?.let { ": $it" } ?: "")
+                            Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+                        }
                     },
                 ),
             )
         }
+    }
+
+    if (installing) {
+        OverlayLoadingDialog(
+            text = stringResource(
+                if (phase == UpdateInstaller.Phase.INSTALLING) R.string.update_installing
+                else R.string.update_downloading,
+            ),
+            show = true,
+            onDismissRequest = {},
+        )
     }
 }
 
