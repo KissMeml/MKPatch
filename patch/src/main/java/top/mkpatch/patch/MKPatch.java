@@ -250,6 +250,8 @@ public class MKPatch {
         if (!srcApkFile.exists())
             throw new PatchError("The source apk file does not exit. Please provide a correct path.");
 
+        assertNoInjectedNamespaces(srcApkFile);
+
         //noinspection ResultOfMethodCallIgnored
         outputFile.delete();
 
@@ -664,6 +666,39 @@ public class MKPatch {
             zipMaker.closeEntry();
         } finally {
             zipMaker.setMethod(ZipMaker.METHOD_DEFLATED);
+        }
+    }
+
+    /**
+     * xpatch-style preflight: refuse to patch an APK that already contains
+     * MKPatch's injected classes. Re-patching a patched APK otherwise creates
+     * duplicate or shadowed classes that crash before the loader starts.
+     */
+    private void assertNoInjectedNamespaces(File apk) throws IOException {
+        String[] markers = {
+                "top/mkpatch/metaloader/LSPAppComponentFactoryStub",
+                "top/mkpatch/loader/impl/",
+                "top/mkpatch/metaloader/impl/",
+        };
+        try (var zip = new ZipFile(apk)) {
+            for (var entry : zip.getEntries()) {
+                if (!isDexEntry(entry.getName())) continue;
+                String dex;
+                try (var in = zip.getInputStream(entry)) {
+                    var out = new ByteArrayOutputStream();
+                    byte[] buffer = new byte[64 * 1024];
+                    int read;
+                    while ((read = in.read(buffer)) != -1) out.write(buffer, 0, read);
+                    dex = new String(out.toByteArray(), StandardCharsets.ISO_8859_1);
+                }
+                for (String marker : markers) {
+                    if (dex.contains(marker)) {
+                        throw new PatchError(
+                                "The selected APK already contains MKPatch loader classes. "
+                                        + "Select the original, unpatched APK.");
+                    }
+                }
+            }
         }
     }
 
