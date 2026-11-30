@@ -62,6 +62,15 @@ object Configs {
         lspApp.prefs.edit().putBoolean(PREFS_WEL_SKIP, it).apply()
     }
 
+    private const val PREFS_REPO_BASE_URL = "repo_base_url"
+    const val DEFAULT_REPO_BASE_URL = "https://repo.fpfast.top/repo/"
+
+    var repoBaseUrl by delegateStateOf(
+        lspApp.prefs.getString(PREFS_REPO_BASE_URL, DEFAULT_REPO_BASE_URL) ?: DEFAULT_REPO_BASE_URL
+    ) {
+        lspApp.prefs.edit().putString(PREFS_REPO_BASE_URL, it).apply()
+    }
+
     private const val PREFS_OUTPUT_FULL_LOG = "output_full_log"
 
     var outputFullLog by delegateStateOf(lspApp.prefs.getBoolean(PREFS_OUTPUT_FULL_LOG, false)) {

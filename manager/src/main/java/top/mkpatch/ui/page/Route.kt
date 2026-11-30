@@ -37,4 +37,9 @@ sealed interface Route : NavKey {
     data class AppDetail(
         val packageName: String
     ) : Route
+
+    @Serializable
+    data class RepositoryDetail(
+        val packageName: String
+    ) : Route
 }

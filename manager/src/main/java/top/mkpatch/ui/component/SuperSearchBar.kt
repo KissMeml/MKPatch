@@ -344,6 +344,7 @@ fun SearchStatus.SearchPager(
 fun SearchBar(
     searchStatus: SearchStatus,
     searchBarTopPadding: Dp = 12.dp,
+    label: String = "",
 ) {
     val focusRequester = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
@@ -354,7 +355,7 @@ fun SearchBar(
     InputField(
         query = searchStatus.searchText,
         onQueryChange = { searchStatus.searchText = it },
-        label = "",
+        label = label,
         leadingIcon = {
             Icon(
                 imageVector = MiuixIcons.Basic.Search,

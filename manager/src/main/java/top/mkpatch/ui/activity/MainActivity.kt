@@ -41,6 +41,7 @@ import top.mkpatch.ui.page.MainTab
 import top.mkpatch.ui.page.MainScreen
 import top.mkpatch.ui.page.Navigator
 import top.mkpatch.ui.page.NewPatchScreen
+import top.mkpatch.ui.page.RepositoryDetailScreen
 import top.mkpatch.ui.page.manage.AppDetailScreen
 import top.mkpatch.ui.page.Route
 import top.mkpatch.ui.page.SelectAppsScreen
@@ -268,6 +269,13 @@ class MainActivity : ComponentActivity() {
                                         packageName = route.packageName,
                                         navigator = navigator,
                                         onBack = { navigator.pop() }
+                                    )
+                                }
+
+                                entry<Route.RepositoryDetail>(swipeDismiss = swipeBackDirection) { route ->
+                                    RepositoryDetailScreen(
+                                        packageName = route.packageName,
+                                        onBack = { navigator.pop() },
                                     )
                                 }
                             }

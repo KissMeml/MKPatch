@@ -233,6 +233,8 @@
     <string name="settings_appearance_theme">Appearance &amp; Theme</string>
     <string name="settings_other_settings">Other Settings</string>
     <string name="settings_network">Network</string>
+    <string name="settings_repo_base_url">Module repository URL</string>
+    <string name="repo_module_detail">Module details</string>
     <string name="settings_dns">DNS</string>
     <string name="settings_dns_summary">DNS used by MKPatch network requests</string>
     <string name="settings_dns_tencent">Tencent DoH</string>

@@ -9,6 +9,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.*
@@ -57,6 +58,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpSize
@@ -106,6 +108,7 @@ import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.mkpatch.ui.component.DialogButtonBar
 import top.mkpatch.ui.component.DialogButtonBarAction
+import top.mkpatch.ui.component.settings.SettingsEditor
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
@@ -171,6 +174,7 @@ fun SettingsScreen() {
                 colors = backgroundAwareCardColors(),
             ) {
                 DnsPreference()
+                RepoBaseUrlPreference()
             }
 
             Spacer(Modifier.height(12.dp))
@@ -819,6 +823,21 @@ private val LANGUAGE_ENTRIES = listOf(
     "sv" to "Svenska",
     "ur" to "اردو",
 )
+
+@Composable
+private fun RepoBaseUrlPreference() {
+    var repoBaseUrl by remember { mutableStateOf(Configs.repoBaseUrl) }
+    SettingsEditor(
+        modifier = Modifier,
+        label = stringResource(R.string.settings_repo_base_url),
+        text = repoBaseUrl,
+        onValueChange = { value ->
+            repoBaseUrl = value
+            Configs.repoBaseUrl = value.trim()
+        },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+    )
+}
 
 @Composable
 fun LanguagePreference() {

@@ -231,6 +231,8 @@
     <string name="settings_appearance_theme">外观与主题</string>
     <string name="settings_other_settings">其他设置</string>
     <string name="settings_network">网络</string>
+    <string name="settings_repo_base_url">模块仓库地址</string>
+    <string name="repo_module_detail">模块详情</string>
     <string name="settings_dns">DNS</string>
     <string name="settings_dns_summary">MKPatch 网络请求使用的 DNS</string>
     <string name="settings_dns_tencent">腾讯 DoH</string>
