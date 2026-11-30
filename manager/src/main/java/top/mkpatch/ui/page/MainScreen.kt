@@ -1,6 +1,7 @@
 package top.mkpatch.ui.page
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -24,8 +25,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
@@ -69,7 +72,10 @@ fun MainScreen(
     val settledPage by remember(pagerState) {
         derivedStateOf { pagerState.settledPage }
     }
+    val isPagerDragged by pagerState.interactionSource.collectIsDraggedAsState()
+    var dragOriginPage by remember { mutableIntStateOf(-1) }
     val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
     val density = LocalDensity.current
     val useFloatingGlassBottomBar = LocalFloatingGlassBottomBar.current
     val useFloatingGlassBottomBarBlur = LocalFloatingGlassBottomBarBlur.current
@@ -96,6 +102,10 @@ fun MainScreen(
         null
     }
 
+    fun tabHaptic() {
+        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+    }
+
     // Jumping across more than one page composes every page in between while the
     // pager animates. Switch instantly for those jumps, animate only neighbours.
     fun navigateToPage(index: Int) {
@@ -105,6 +115,18 @@ fun MainScreen(
             } else {
                 pagerState.scrollToPage(index)
             }
+        }
+    }
+
+    LaunchedEffect(isPagerDragged) {
+        if (isPagerDragged) {
+            dragOriginPage = pagerState.currentPage
+        }
+    }
+    LaunchedEffect(settledPage) {
+        if (dragOriginPage >= 0) {
+            if (settledPage != dragOriginPage) tabHaptic()
+            dragOriginPage = -1
         }
     }
 
@@ -145,6 +167,7 @@ fun MainScreen(
                             items = tabs,
                             selectedIndex = { pagerState.currentPage },
                             onSelected = { index ->
+                                tabHaptic()
                                 onSelectedTabChange(index)
                                 navigateToPage(index)
                             },
@@ -184,6 +207,7 @@ fun MainScreen(
                             NavigationBarItem(
                                 selected = isSelected,
                                 onClick = {
+                                    tabHaptic()
                                     onSelectedTabChange(index)
                                     navigateToPage(index)
                                 },
