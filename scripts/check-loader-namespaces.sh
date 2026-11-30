@@ -26,10 +26,17 @@ if [[ ! -x "$dex_dump" ]]; then
   exit 1
 fi
 
+if [[ "$#" -gt 0 ]]; then
+  dexes=("$@")
+else
+  dexes=(
+    "out/assets/release/mkpatch/loader.bin"
+    "out/assets/release/mkpatch/metaloader.dex"
+  )
+fi
+
 status=0
-for dex in \
-  "out/assets/release/mkpatch/loader.bin" \
-  "out/assets/release/mkpatch/metaloader.dex"; do
+for dex in "${dexes[@]}"; do
   if [[ ! -f "$dex" ]]; then
     echo "missing dex: $dex" >&2
     status=1
