@@ -16,8 +16,13 @@ import java.io.IOException
  */
 object UpdateChecker {
 
-    private const val VERSION_URL =
-        "https://raw.githubusercontent.com/KissMeml/MKPatch-site/main/version.json"
+    // Try a CDN and the Pages site before raw.githubusercontent.com, which is
+    // frequently unreachable on mainland networks.
+    private val VERSION_URLS = listOf(
+        "https://cdn.jsdelivr.net/gh/KissMeml/MKPatch-site@main/version.json",
+        "https://kissmeml.github.io/MKPatch-site/version.json",
+        "https://raw.githubusercontent.com/KissMeml/MKPatch-site/main/version.json",
+    )
 
     data class Info(
         val versionName: String = "",
@@ -29,8 +34,20 @@ object UpdateChecker {
     }
 
     suspend fun check(): Info? = withContext(Dispatchers.IO) {
+        var lastError: Throwable? = null
+        for (url in VERSION_URLS) {
+            try {
+                return@withContext fetch(url)
+            } catch (t: Throwable) {
+                lastError = t
+            }
+        }
+        throw lastError ?: IOException("No update endpoint available")
+    }
+
+    private fun fetch(url: String): Info {
         val request = Request.Builder()
-            .url(VERSION_URL)
+            .url(url)
             .header("Accept", "application/json")
             .build()
         NetworkDns.client().newCall(request).execute().use { response ->
@@ -38,7 +55,7 @@ object UpdateChecker {
                 throw IOException("HTTP ${response.code}")
             }
             val body = response.body.string()
-            Gson().fromJson(body, Info::class.java)
+            return Gson().fromJson(body, Info::class.java)
         }
     }
 }
