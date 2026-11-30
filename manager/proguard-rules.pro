@@ -69,3 +69,7 @@
     public protected *;
 }
 
+
+# Gson reflection model for the update manifest.
+-keep class top.mkpatch.network.UpdateChecker$Info { *; }
+-keepclassmembers class top.mkpatch.network.UpdateChecker$Info { <fields>; }
