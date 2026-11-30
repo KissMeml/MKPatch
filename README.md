@@ -1,6 +1,6 @@
 # MKPatch
 
-[![Build](https://github.com/KissMeml/MKPatch/actions/workflows/build.yml/badge.svg?branch=dev)](https://github.com/KissMeml/MKPatch/actions/workflows/build.yml) [![Download](https://img.shields.io/github/v/release/KissMeml/MKPatch?color=orange&logoColor=orange&label=Download&logo=DocuSign)](https://github.com/KissMeml/MKPatch/releases/latest) [![Total](https://shields.io/github/downloads/KissMeml/MKPatch/total?logo=Bookmeter&label=Counts&logoColor=yellow&color=yellow)](https://github.com/KissMeml/MKPatch/releases)
+[![Build](https://github.com/KissMeml/MKPatch/actions/workflows/build.yml/badge.svg?branch=dev)](https://github.com/KissMeml/MKPatch/actions/workflows/build.yml) [![Download](https://img.shields.io/github/v/release/KissMeml/MKPatch-site?color=orange&logoColor=orange&label=Download&logo=DocuSign)](https://github.com/KissMeml/MKPatch-site/releases/latest) [![Total](https://shields.io/github/downloads/KissMeml/MKPatch-site/total?logo=Bookmeter&label=Counts&logoColor=yellow&color=yellow)](https://github.com/KissMeml/MKPatch-site/releases)
 
 > Rootless Xposed framework powered by Vector core.
 
@@ -27,7 +27,7 @@ Recent hook-stack stability improvements:
 
 ## Download
 
-Stable builds are published on [GitHub Releases](https://github.com/KissMeml/MKPatch/releases/latest). CI builds are available as workflow artifacts on the [Actions](https://github.com/KissMeml/MKPatch/actions) page.
+Stable builds are published on [GitHub Releases](https://github.com/KissMeml/MKPatch-site/releases/latest). CI builds are available as workflow artifacts on the [Actions](https://github.com/KissMeml/MKPatch/actions) page.
 
 ## Usage
 

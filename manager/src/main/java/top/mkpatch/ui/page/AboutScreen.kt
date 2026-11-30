@@ -513,7 +513,7 @@ private fun Context.openUri(uri: String) {
 
 private const val ABOUT_WEBSITE_URL = "https://kissmeml.github.io/MKPatch-site/"
 private const val ABOUT_WEBSITE_LABEL = "kissmeml.github.io/MKPatch-site"
-private const val GITHUB_URL = "https://github.com/KissMeml/MKPatch"
+private const val GITHUB_URL = "https://github.com/KissMeml/MKPatch-site"
 private const val TELEGRAM_URL = "https://t.me/mkpatch"
 private const val AUTHOR_GITHUB_URL = "https://github.com/KissMeml"
 private const val NPATCH_AVATAR_URL = "https://avatars.githubusercontent.com/u/122550437?s=256"
