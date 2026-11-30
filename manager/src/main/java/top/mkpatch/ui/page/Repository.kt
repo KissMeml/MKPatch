@@ -54,7 +54,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 
 @Composable
-fun RepositoryScreen(navigator: Navigator) {
+fun RepositoryScreen(navigator: Navigator, active: Boolean = true) {
     val vm: RepositoryViewModel = viewModel()
     val modules by vm.uiModels.collectAsStateWithLifecycle()
     val isInitialLoading by vm.isInitialLoading.collectAsStateWithLifecycle()
@@ -67,8 +67,12 @@ fun RepositoryScreen(navigator: Navigator) {
     LaunchedEffect(searchStatus.searchText) {
         vm.onSearchQueryChanged(searchStatus.searchText)
     }
-    LaunchedEffect(Unit) {
-        vm.refresh()
+    LaunchedEffect(active) {
+        // Only hit the 12 MB module index once, and only after this tab is
+        // actually selected. Pre-composition by the pager must stay cheap.
+        if (active && modules.isEmpty()) {
+            vm.refresh()
+        }
     }
 
     MKPatchScaffold(

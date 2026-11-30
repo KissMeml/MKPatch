@@ -38,6 +38,7 @@ import top.yukonga.miuix.kmp.basic.NavigationBarItem
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 import org.lsposed.manager.ui.compose.repository.RepositoryScreen
 import top.mkpatch.ui.component.FloatingBottomBarMode
 import top.mkpatch.ui.component.FloatingGlassBottomBar
@@ -95,18 +96,28 @@ fun MainScreen(
         null
     }
 
+    // Jumping across more than one page composes every page in between while the
+    // pager animates. Switch instantly for those jumps, animate only neighbours.
+    fun navigateToPage(index: Int) {
+        scope.launch {
+            if (abs(index - pagerState.currentPage) <= 1) {
+                pagerState.animateScrollToPage(index)
+            } else {
+                pagerState.scrollToPage(index)
+            }
+        }
+    }
+
     MainScreenBackHandler(
         navigator = navigator,
         pagerState = pagerState,
         homeIndex = MainTab.Home.ordinal,
-        onBackToHome = {
-            scope.launch { pagerState.animateScrollToPage(MainTab.Home.ordinal) }
-        },
+        onBackToHome = { navigateToPage(MainTab.Home.ordinal) },
     )
 
     LaunchedEffect(safeSelectedTab) {
         if (!pagerState.isScrollInProgress && pagerState.targetPage != safeSelectedTab) {
-            pagerState.animateScrollToPage(safeSelectedTab)
+            navigateToPage(safeSelectedTab)
         }
     }
 
@@ -135,10 +146,17 @@ fun MainScreen(
                             selectedIndex = { pagerState.currentPage },
                             onSelected = { index ->
                                 onSelectedTabChange(index)
-                                scope.launch { pagerState.animateScrollToPage(index) }
+                                navigateToPage(index)
                             },
                             backdrop = backdrop,
-                            mode = if (useFloatingGlassBottomBarBlur && backdrop != null) FloatingBottomBarMode.LiquidGlass else FloatingBottomBarMode.None,
+                            // Sampling the page through a real-time blur while the pager
+                            // moves is what makes tab switches feel sticky. Drop to the
+                            // plain surface for the duration of the scroll.
+                            mode = if (useFloatingGlassBottomBarBlur && backdrop != null && !pagerState.isScrollInProgress) {
+                                FloatingBottomBarMode.LiquidGlass
+                            } else {
+                                FloatingBottomBarMode.None
+                            },
                             modifier = Modifier
                                 .onSizeChanged { bottomBarHeightPx = it.height }
                                 .padding(horizontal = 12.dp),
@@ -167,7 +185,7 @@ fun MainScreen(
                                 selected = isSelected,
                                 onClick = {
                                     onSelectedTabChange(index)
-                                    scope.launch { pagerState.animateScrollToPage(index) }
+                                    navigateToPage(index)
                                 },
                                 icon = if (isSelected) tab.selectedIcon else tab.unselectedIcon,
                                 label = stringResource(tab.labelRes),
@@ -210,7 +228,10 @@ fun MainScreen(
                         onSelectedPageChange = onSelectedManageTabChange,
                     )
 
-                    MainTab.Repo -> RepositoryScreen(navigator)
+                    MainTab.Repo -> RepositoryScreen(
+                        navigator = navigator,
+                        active = settledPage == page,
+                    )
                     MainTab.Settings -> SettingsScreen()
                 }
             }
