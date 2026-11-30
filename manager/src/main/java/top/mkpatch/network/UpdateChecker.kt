@@ -26,14 +26,16 @@ object UpdateChecker {
         "https://cdn.jsdelivr.net/gh/KissMeml/MKPatch-site@main/version.json",
     )
 
-    // Update checks use system DNS on purpose: the manager's custom DoH can be
-    // blocked for github.io on some networks, while system DNS still works.
-    private val client by lazy {
+    private val fallbackClient by lazy {
         OkHttpClient.Builder()
-            .connectTimeout(8, TimeUnit.SECONDS)
-            .readTimeout(8, TimeUnit.SECONDS)
+            .connectTimeout(6, TimeUnit.SECONDS)
+            .readTimeout(6, TimeUnit.SECONDS)
             .build()
     }
+
+    // The manager's DoH client already works for the module repo, so try it
+    // first; fall back to system DNS when the network resets that path.
+    private val clients by lazy { listOf(NetworkDns.client(), fallbackClient) }
 
     data class Info(
         val versionName: String = "",
@@ -46,17 +48,19 @@ object UpdateChecker {
 
     suspend fun check(): Info? = withContext(Dispatchers.IO) {
         var lastError: Throwable? = null
-        for (url in VERSION_URLS) {
-            try {
-                return@withContext fetch(url)
-            } catch (t: Throwable) {
-                lastError = t
+        for (client in clients) {
+            for (url in VERSION_URLS) {
+                try {
+                    return@withContext fetch(client, url)
+                } catch (t: Throwable) {
+                    lastError = t
+                }
             }
         }
         throw lastError ?: IOException("No update endpoint available")
     }
 
-    private fun fetch(url: String): Info {
+    private fun fetch(client: OkHttpClient, url: String): Info {
         val request = Request.Builder()
             .url(url)
             .header("Accept", "application/json")
