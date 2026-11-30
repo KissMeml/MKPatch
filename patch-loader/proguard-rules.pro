@@ -52,3 +52,9 @@
 -dontwarn android.os.**
 -dontwarn android.view.**
 -dontwarn com.android.internal.**
+
+# Keep R8-renamed loader classes out of the default package. Target apps such
+# as QQ already define short class names (e.g. `d`), and a parent-first class
+# loader would otherwise resolve the app's class instead of the loader's,
+# producing NoSuchFieldError during LSPApplication.<clinit>.
+-repackageclasses 'top.mkpatch.loader.impl'
