@@ -3,9 +3,11 @@ package top.mkpatch.network
 import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
 import okhttp3.Request
 import top.mkpatch.BuildConfig
 import java.io.IOException
+import java.util.concurrent.TimeUnit
 
 /**
  * 从官网静态文件读取最新版本信息。
@@ -19,10 +21,19 @@ object UpdateChecker {
     // Try a CDN and the Pages site before raw.githubusercontent.com, which is
     // frequently unreachable on mainland networks.
     private val VERSION_URLS = listOf(
-        "https://cdn.jsdelivr.net/gh/KissMeml/MKPatch-site@main/version.json",
         "https://kissmeml.github.io/MKPatch-site/version.json",
         "https://raw.githubusercontent.com/KissMeml/MKPatch-site/main/version.json",
+        "https://cdn.jsdelivr.net/gh/KissMeml/MKPatch-site@main/version.json",
     )
+
+    // Update checks use system DNS on purpose: the manager's custom DoH can be
+    // blocked for github.io on some networks, while system DNS still works.
+    private val client by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(8, TimeUnit.SECONDS)
+            .readTimeout(8, TimeUnit.SECONDS)
+            .build()
+    }
 
     data class Info(
         val versionName: String = "",
@@ -50,7 +61,7 @@ object UpdateChecker {
             .url(url)
             .header("Accept", "application/json")
             .build()
-        NetworkDns.client().newCall(request).execute().use { response ->
+        client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) {
                 throw IOException("HTTP ${response.code}")
             }
