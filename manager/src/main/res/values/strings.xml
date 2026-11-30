@@ -40,6 +40,7 @@
     <string name="about_build_number">Build %1$s</string>
     <string name="about_link_github_summary">View source code and releases</string>
     <string name="about_link_telegram_summary">Subscribe to our channel</string>
+    <string name="about_ack_npatch_summary">The original rootless Xposed framework this project is based on. Thanks to Nk-Be and the NPatch contributors for the loader, manager and module pipeline.</string>
     <string name="about_acknowledgments_title">Special thanks (unordered)</string>
     <string name="about_ack_rovo89_summary">Founder of the Xposed Framework; the originator and pioneer of the entire modular ecosystem.</string>
     <string name="about_ack_lsposed_team_summary">With thanks to the LSPosed Team for their continuous contributions to the Xposed ecosystem and low-level injection techniques.</string>

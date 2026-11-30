@@ -423,8 +423,9 @@ private fun rememberAboutLinks(): List<AboutLink> {
     val websiteTitle = stringResource(R.string.about_official_website)
     val websiteSummary = stringResource(R.string.about_link_website_summary)
     val githubSummary = stringResource(R.string.about_link_github_summary)
+    val telegramSummary = stringResource(R.string.about_link_telegram_summary)
 
-    return remember(websiteTitle, websiteSummary, githubSummary) {
+    return remember(websiteTitle, websiteSummary, githubSummary, telegramSummary) {
         listOf(
             AboutLink(
                 title = websiteTitle,
@@ -437,6 +438,12 @@ private fun rememberAboutLinks(): List<AboutLink> {
                 summary = githubSummary,
                 url = GITHUB_URL,
                 icon = Icons.Outlined.Code
+            ),
+            AboutLink(
+                title = "Telegram",
+                summary = telegramSummary,
+                url = TELEGRAM_URL,
+                icon = Icons.AutoMirrored.Outlined.Send
             )
         )
     }
@@ -444,6 +451,7 @@ private fun rememberAboutLinks(): List<AboutLink> {
 
 @Composable
 private fun rememberAcknowledgmentLinks(): List<AboutLink> {
+    val npatch = stringResource(R.string.about_ack_npatch_summary)
     val rovo89 = stringResource(R.string.about_ack_rovo89_summary)
     val lsposed = stringResource(R.string.about_ack_lsposed_team_summary)
     val jingMatrix = stringResource(R.string.about_ack_jingmatrix_summary)
@@ -451,8 +459,14 @@ private fun rememberAcknowledgmentLinks(): List<AboutLink> {
     val libxposed = stringResource(R.string.about_ack_libxposed_summary)
     val community = stringResource(R.string.about_ack_community_summary)
 
-    return remember(rovo89, jingMatrix, lsposed, lspatch, libxposed, community) {
+    return remember(npatch, rovo89, jingMatrix, lsposed, lspatch, libxposed, community) {
         listOf(
+            AboutLink(
+                title = "NPatch",
+                summary = npatch,
+                url = "https://github.com/7723mod/NPatch",
+                imageUrl = NPATCH_AVATAR_URL
+            ),
             AboutLink(
                 title = "rovo89",
                 summary = rovo89,
@@ -500,7 +514,9 @@ private fun Context.openUri(uri: String) {
 private const val ABOUT_WEBSITE_URL = "https://github.com/KissMeml/MKPatch"
 private const val ABOUT_WEBSITE_LABEL = "github.com/KissMeml/MKPatch"
 private const val GITHUB_URL = "https://github.com/KissMeml/MKPatch"
+private const val TELEGRAM_URL = "https://t.me/mkpatch"
 private const val AUTHOR_GITHUB_URL = "https://github.com/KissMeml"
+private const val NPATCH_AVATAR_URL = "https://avatars.githubusercontent.com/u/122550437?s=256"
 private const val AUTHOR_AVATAR_URL = "https://github.com/KissMeml.png"
 private const val ROVO89_AVATAR_URL = "https://avatars.githubusercontent.com/u/1573299?s=256"
 private const val JING_MATRIX_AVATAR_URL = "https://avatars.githubusercontent.com/u/24476093?s=256"

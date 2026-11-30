@@ -40,6 +40,7 @@
     <string name="about_build_number">构建 %1$s</string>
     <string name="about_link_github_summary">查看源代码与发布版本</string>
     <string name="about_link_telegram_summary">订阅我们的频道</string>
+    <string name="about_ack_npatch_summary">本项目所基于的原版免 Root Xposed 框架。感谢 Nk-Be 与 NPatch 贡献者提供的加载器、管理器与模块管线。</string>
     <string name="about_acknowledgments_title">特别鸣谢（排名不分先后）</string>
     <string name="about_ack_rovo89_summary">Xposed 框架创始人，一切模块化生态的起源与奠基者。</string>
     <string name="about_ack_jingmatrix_summary">Vector 作者，其优秀的框架工作为 MKPatch 的持续迭代提供了重要基础与启发。</string>
