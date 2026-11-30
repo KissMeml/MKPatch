@@ -51,6 +51,7 @@ public class LSPAppComponentFactoryStub extends AppComponentFactory {
     /** Consumed by the native bootstrap; published before the library is loaded. */
     public static byte[] dex;
     public static boolean hideLibs;
+    private static String soName = "libmkpatch.so";
 
     static {
         ABI_BY_INSTRUCTION_SET.put("arm64", "arm64-v8a");
@@ -114,7 +115,7 @@ public class LSPAppComponentFactoryStub extends AppComponentFactory {
         }
 
         File nativeFile = createTempSoFile(Process.myUid() / 100000);
-        String nativeAsset = "assets/mkpatch/so/" + abi + "/libmkpatch.so";
+        String nativeAsset = "assets/mkpatch/so/" + abi + "/" + soName;
         try (InputStream input = requireResource(loader, nativeAsset);
              FileOutputStream output = new FileOutputStream(nativeFile)) {
             transfer(input, output);
@@ -179,6 +180,12 @@ public class LSPAppComponentFactoryStub extends AppComponentFactory {
                 String name = reader.nextName();
                 if ("hideLibs".equals(name)) {
                     hideLibs = reader.nextBoolean();
+                } else if ("soName".equals(name)) {
+                    String value = reader.nextString();
+                    if (value != null && value.startsWith("lib") && value.endsWith(".so")
+                            && value.indexOf('/') < 0 && value.indexOf('\\') < 0) {
+                        soName = value;
+                    }
                 } else if ("sigBypassLevel".equals(name)) {
                     sigBypassLevel = reader.nextInt();
                 } else {

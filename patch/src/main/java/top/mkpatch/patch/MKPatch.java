@@ -443,6 +443,9 @@ public class MKPatch {
                         usesCleartextTraffic,
                         overrideTargetSdk,
                         overrideTargetSdkValue);
+                config.soName = "lib"
+                        + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 12)
+                        + ".so";
                 final var configBytes = new Gson().toJson(config).getBytes(StandardCharsets.UTF_8);
                 final var metadata = Base64.getEncoder().encodeToString(configBytes);
 
@@ -489,7 +492,7 @@ public class MKPatch {
 
                 logger.i("Adding native lib...");
                 for (String arch : ARCHES) {
-                    String entryName = "assets/mkpatch/so/" + arch + "/libmkpatch.so";
+                    String entryName = "assets/mkpatch/so/" + arch + "/" + config.soName;
                     try (var is = getClass().getClassLoader().getResourceAsStream(entryName)) {
                         if (is == null) {
                             throw new PatchError("Fatal: Could not find " + entryName + " in the patcher resources!");

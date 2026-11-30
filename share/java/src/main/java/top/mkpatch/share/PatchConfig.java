@@ -20,6 +20,9 @@ public class PatchConfig {
     public final boolean overrideTargetSdk;
     public final int overrideTargetSdkValue;
 
+    /** Per-patch name of the injected native library (without the so/ directory). */
+    public String soName = "libmkpatch.so";
+
     public PatchConfig(
             boolean useManager,
             boolean debuggable,
