@@ -9,6 +9,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import top.mkpatch.R
+import top.mkpatch.config.Configs
 import top.mkpatch.install.ThirdPartyPackageInstaller
 import java.io.File
 import java.io.IOException
@@ -82,7 +83,7 @@ object UpdateInstaller {
             return@withContext Result(false, context.getString(R.string.update_allow_unknown_sources))
         }
         val launched = runCatching {
-            ThirdPartyPackageInstaller.install(context, apk, context.packageName)
+            ThirdPartyPackageInstaller.install(context, apk, Configs.thirdPartyInstallerPackage)
         }.getOrDefault(false)
         return@withContext if (launched) {
             Result(true, context.getString(R.string.update_installer_opened))
