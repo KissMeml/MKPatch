@@ -1,7 +1,7 @@
 package top.mkpatch.ui.component
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -42,9 +42,9 @@ fun LaunchSplash(onFinished: () -> Unit) {
     val fade = remember { Animatable(1f) }
 
     LaunchedEffect(Unit) {
-        assemble.animateTo(1f, spring(dampingRatio = 0.68f, stiffness = 320f))
-        delay(200)
-        fade.animateTo(0f, tween(180))
+        assemble.animateTo(1f, tween(durationMillis = 800, easing = FastOutSlowInEasing))
+        delay(700)
+        fade.animateTo(0f, tween(220))
         onFinished()
     }
 
