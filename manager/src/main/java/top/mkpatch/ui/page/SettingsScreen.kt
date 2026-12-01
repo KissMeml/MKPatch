@@ -77,6 +77,7 @@ import top.mkpatch.config.ThemeConfig
 import top.mkpatch.config.ThemeMode
 import top.mkpatch.config.ThemeSettings
 import top.mkpatch.config.dataStore
+import top.mkpatch.manager.BackupManager
 import top.mkpatch.manager.ManagerCacheCleaner
 import top.mkpatch.manager.ManagerLogger
 import top.mkpatch.BuildConfig
@@ -198,6 +199,7 @@ fun SettingsScreen() {
                 StorageDirectory()
                 ClearManagerCache()
                 UpdatePreference()
+                BackupPreference()
             }
             Spacer(Modifier.height(bottomContentPadding))
         }
@@ -1170,6 +1172,41 @@ private fun UpdatePreference() {
             onDismissRequest = {},
         )
     }
+}
+
+@Composable
+private fun BackupPreference() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/zip")
+    ) { uri ->
+        uri ?: return@rememberLauncherForActivityResult
+        scope.launch {
+            val result = BackupManager.export(context, uri)
+            Toast.makeText(context, result.summary, Toast.LENGTH_LONG).show()
+        }
+    }
+    val restoreLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        uri ?: return@rememberLauncherForActivityResult
+        scope.launch {
+            val result = BackupManager.restore(context, uri)
+            Toast.makeText(context, result.summary, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    ArrowPreference(
+        title = stringResource(R.string.settings_backup),
+        summary = stringResource(R.string.settings_backup_summary),
+        onClick = { exportLauncher.launch("MKPatch-backup.zip") },
+    )
+    ArrowPreference(
+        title = stringResource(R.string.settings_restore),
+        summary = stringResource(R.string.settings_restore_summary),
+        onClick = { restoreLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
+    )
 }
 
 @Composable

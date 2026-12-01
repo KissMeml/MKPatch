@@ -234,6 +234,11 @@
     <string name="settings_network">网络</string>
     <string name="settings_repo_base_url">模块仓库地址</string>
     <string name="settings_check_update">检查更新</string>
+    <string name="settings_backup">备份设置</string>
+    <string name="settings_backup_summary">导出设置、模块作用域与签名，格式兼容 XPatch</string>
+    <string name="settings_restore">恢复备份</string>
+    <string name="settings_restore_summary">导入 MKPatch 或 XPatch 的备份 ZIP</string>
+
     <string name="settings_check_update_summary">当前版本 %1$s，点击检查官网最新版本</string>
     <string name="update_available_title">发现新版本 %1$s</string>
     <string name="update_available_summary">当前版本 %1$s，最新版本 %2$s。

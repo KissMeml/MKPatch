@@ -236,6 +236,11 @@
     <string name="settings_network">Network</string>
     <string name="settings_repo_base_url">Module repository URL</string>
     <string name="settings_check_update">Check for updates</string>
+    <string name="settings_backup">Back up settings</string>
+    <string name="settings_backup_summary">Export settings, module scope and signatures as an XPatch-compatible ZIP</string>
+    <string name="settings_restore">Restore backup</string>
+    <string name="settings_restore_summary">Import an MKPatch or XPatch backup ZIP</string>
+
     <string name="settings_check_update_summary">Current version %1$s — check the official site for the latest build</string>
     <string name="update_available_title">New version %1$s</string>
     <string name="update_available_summary">Current %1$s, latest %2$s.
