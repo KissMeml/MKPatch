@@ -3,6 +3,12 @@ package top.mkpatch.ui.page
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,6 +39,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.navigationevent.NavigationEventInfo
 import android.content.Context
 import android.util.Log
@@ -45,12 +52,13 @@ import top.mkpatch.network.UpdateChecker
 import top.mkpatch.network.UpdateInstaller
 import top.mkpatch.ui.component.DialogButtonBar
 import top.mkpatch.ui.component.DialogButtonBarAction
-import top.mkpatch.ui.component.OverlayLoadingDialog
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.NavigationBar
-import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.basic.NavigationBarItem
+import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -63,6 +71,7 @@ import top.mkpatch.ui.component.FloatingGlassBottomBarIcon
 import top.mkpatch.ui.component.FloatingGlassBottomBarItem
 import top.mkpatch.ui.component.FloatingGlassBottomBarLabel
 import top.mkpatch.ui.component.MKPatchScaffold
+import top.mkpatch.ui.util.backgroundAwareCardColors
 import top.mkpatch.ui.util.LocalFloatingBottomBarPadding
 import top.mkpatch.ui.util.LocalFloatingGlassBottomBar
 import top.mkpatch.ui.util.LocalFloatingGlassBottomBarBlur
@@ -307,60 +316,92 @@ fun MainScreen(
 
         val pendingUpdate = updateInfo
         if (pendingUpdate != null) {
-            OverlayDialog(
-                title = stringResource(R.string.update_available_title, pendingUpdate.versionName),
-                summary = stringResource(
-                    R.string.update_available_summary,
-                    BuildConfig.VERSION_NAME,
-                    pendingUpdate.versionName,
-                    pendingUpdate.notes,
-                ),
-                show = true,
-                onDismissRequest = { updateInfo = null },
-            ) {
-                DialogButtonBar(
-                    negative = DialogButtonBarAction(
-                        text = stringResource(R.string.update_later),
-                        onClick = { updateInfo = null },
-                    ),
-                    positive = DialogButtonBarAction(
-                        text = stringResource(R.string.update_now),
-                        onClick = {
-                            context.getSharedPreferences("update_check", Context.MODE_PRIVATE)
-                                .edit()
-                                .putLong("last_prompted", pendingUpdate.versionCode)
-                                .apply()
-                            updateInfo = null
-                            updateInstalling = true
-                            updatePhase = UpdateInstaller.Phase.DOWNLOADING
-                            scope.launch {
-                                val result = UpdateInstaller.downloadAndInstall(
-                                    context = context,
-                                    info = pendingUpdate,
-                                    onPhase = { updatePhase = it },
-                                )
-                                updateInstalling = false
-                                val text = context.getString(
-                                    if (result.success) R.string.update_install_success
-                                    else R.string.update_install_failed,
-                                ) + (result.message?.let { ": $it" } ?: "")
-                                Toast.makeText(context, text, Toast.LENGTH_LONG).show()
-                            }
-                        },
-                    ),
-                )
+            Dialog(onDismissRequest = { updateInfo = null }) {
+                Card(
+                    colors = backgroundAwareCardColors(),
+                    insideMargin = PaddingValues(horizontal = 20.dp, vertical = 18.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column {
+                        Text(
+                            text = stringResource(
+                                R.string.update_available_title,
+                                pendingUpdate.versionName,
+                            ),
+                            style = MiuixTheme.textStyles.headline2,
+                            color = MiuixTheme.colorScheme.onSurface,
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        Text(
+                            text = stringResource(
+                                R.string.update_available_summary,
+                                BuildConfig.VERSION_NAME,
+                                pendingUpdate.versionName,
+                                pendingUpdate.notes,
+                            ),
+                            style = MiuixTheme.textStyles.body2,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        )
+                        Spacer(Modifier.height(18.dp))
+                        DialogButtonBar(
+                            negative = DialogButtonBarAction(
+                                text = stringResource(R.string.update_later),
+                                onClick = { updateInfo = null },
+                            ),
+                            positive = DialogButtonBarAction(
+                                text = stringResource(R.string.update_now),
+                                onClick = {
+                                    context.getSharedPreferences(
+                                        "update_check",
+                                        Context.MODE_PRIVATE,
+                                    ).edit()
+                                        .putLong("last_prompted", pendingUpdate.versionCode)
+                                        .apply()
+                                    updateInfo = null
+                                    updateInstalling = true
+                                    updatePhase = UpdateInstaller.Phase.DOWNLOADING
+                                    scope.launch {
+                                        val result = UpdateInstaller.downloadAndInstall(
+                                            context = context,
+                                            info = pendingUpdate,
+                                            onPhase = { updatePhase = it },
+                                        )
+                                        updateInstalling = false
+                                        val text = context.getString(
+                                            if (result.success) R.string.update_install_success
+                                            else R.string.update_install_failed,
+                                        ) + (result.message?.let { ": $it" } ?: "")
+                                        Toast.makeText(context, text, Toast.LENGTH_LONG).show()
+                                    }
+                                },
+                            ),
+                        )
+                    }
+                }
             }
         }
 
         if (updateInstalling) {
-            OverlayLoadingDialog(
-                text = stringResource(
-                    if (updatePhase == UpdateInstaller.Phase.INSTALLING) R.string.update_installing
-                    else R.string.update_downloading,
-                ),
-                show = true,
-                onDismissRequest = {},
-            )
+            Dialog(onDismissRequest = {}) {
+                Card(
+                    colors = backgroundAwareCardColors(),
+                    insideMargin = PaddingValues(horizontal = 22.dp, vertical = 20.dp),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(modifier = Modifier.width(28.dp))
+                        Spacer(Modifier.width(16.dp))
+                        Text(
+                            text = stringResource(
+                                if (updatePhase == UpdateInstaller.Phase.INSTALLING)
+                                    R.string.update_installing
+                                else R.string.update_downloading,
+                            ),
+                            style = MiuixTheme.textStyles.body1,
+                            color = MiuixTheme.colorScheme.onSurface,
+                        )
+                    }
+                }
+            }
         }
     }
 }
