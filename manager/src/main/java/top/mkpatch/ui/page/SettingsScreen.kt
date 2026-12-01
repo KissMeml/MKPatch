@@ -1123,7 +1123,6 @@ private fun UpdatePreference() {
     if (info != null) {
         OverlayDialog(
             title = stringResource(R.string.update_available_title, info.versionName),
-            renderInRootScaffold = false,
             summary = stringResource(
                 R.string.update_available_summary,
                 currentVersion,
