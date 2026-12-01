@@ -26,6 +26,7 @@ import mkpatch.util.NeoPackageManager.AppInfo
 import mkpatch.util.ShizukuApi
 import top.mkpatch.patch.util.Logger
 import java.io.File
+import java.io.InputStreamReader
 import java.io.FileNotFoundException
 import java.util.zip.ZipFile
 
@@ -156,6 +157,22 @@ class AppManageViewModel : ViewModel() {
                 val apkPaths = listOf(appInfo.app.sourceDir) + (appInfo.app.splitSourceDirs ?: emptyArray())
                 val patchPaths = mutableListOf<String>()
                 val embeddedModulePaths = mutableListOf<String>()
+                val patchAssetConfig = runCatching {
+                    ZipFile(appInfo.app.sourceDir).use { zip ->
+                        zip.getEntry(Constants.CONFIG_ASSET_PATH)?.let { entry ->
+                            zip.getInputStream(entry).use { input ->
+                                Gson().fromJson(
+                                    InputStreamReader(input, Charsets.UTF_8),
+                                    PatchConfig::class.java,
+                                )
+                            }
+                        }
+                    }
+                }.getOrNull()
+                val originAssetPath = patchAssetConfig?.originAsset
+                    ?: Constants.DEFAULT_ORIGINAL_APK_ASSET_PATH
+                val modulesAssetPath = patchAssetConfig?.modulesAsset
+                    ?: Constants.DEFAULT_EMBEDDED_MODULES_ASSET_PATH
                 for (apk in apkPaths) {
                     // Only the base embeds the original APK; a patched split is the original split with
                     // a rewritten manifest, so it is fed back to the patcher as it is.
@@ -166,7 +183,7 @@ class AppManageViewModel : ViewModel() {
                         continue
                     }
                     ZipFile(apk).use { zip ->
-                        var entry = zip.getEntry(Constants.ORIGINAL_APK_ASSET_PATH)
+                        var entry = zip.getEntry(originAssetPath)
                         if (entry == null) entry = zip.getEntry("assets/mkpatch/origin_apk.bin")
                         if (entry == null) throw FileNotFoundException("Original apk entry not found for $apk")
                         zip.getInputStream(entry).use { input ->
@@ -180,7 +197,7 @@ class AppManageViewModel : ViewModel() {
                 }
                 ZipFile(appInfo.app.sourceDir).use { zip ->
                     zip.entries().iterator().forEach { entry ->
-                        if (entry.name.startsWith(Constants.EMBEDDED_MODULES_ASSET_PATH)) {
+                        if (entry.name.startsWith(modulesAssetPath)) {
                             val dst = lspApp.tmpApkDir.resolve(entry.name.substringAfterLast('/'))
                             embeddedModulePaths.add(dst.absolutePath)
                             zip.getInputStream(entry).use { input ->

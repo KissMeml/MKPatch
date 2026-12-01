@@ -455,6 +455,7 @@ public class LSPApplication {
                 if (is == null) throw new IOException("Config file not found in assets");
                 BufferedReader streamReader = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8));
                 config = GSON.fromJson(streamReader, PatchConfig.class);
+                Constants.applyConfig(config);
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }

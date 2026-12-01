@@ -51,7 +51,6 @@ public class LSPAppComponentFactoryStub extends AppComponentFactory {
     /** Consumed by the native bootstrap; published before the library is loaded. */
     public static byte[] dex;
     public static boolean hideLibs;
-    private static String soName = "libmkpatch.so";
 
     static {
         ABI_BY_INSTRUCTION_SET.put("arm64", "arm64-v8a");
@@ -115,7 +114,7 @@ public class LSPAppComponentFactoryStub extends AppComponentFactory {
         }
 
         File nativeFile = createTempSoFile(Process.myUid() / 100000);
-        String nativeAsset = "assets/mkpatch/so/" + abi + "/" + soName;
+        String nativeAsset = Constants.SO_ASSET_DIR + abi + "/" + Constants.SO_NAME;
         try (InputStream input = requireResource(loader, nativeAsset);
              FileOutputStream output = new FileOutputStream(nativeFile)) {
             transfer(input, output);
@@ -172,6 +171,12 @@ public class LSPAppComponentFactoryStub extends AppComponentFactory {
      */
     private static int readConfig(ClassLoader loader) throws IOException {
         int sigBypassLevel = Constants.SIGBYPASS_NONE;
+        String loaderAsset = Constants.DEFAULT_LOADER_DEX_ASSET_PATH;
+        String providerAsset = Constants.DEFAULT_PROVIDER_DEX_ASSET_PATH;
+        String originAsset = Constants.DEFAULT_ORIGINAL_APK_ASSET_PATH;
+        String modulesAsset = Constants.DEFAULT_EMBEDDED_MODULES_ASSET_PATH;
+        String soDir = Constants.DEFAULT_SO_DIR;
+        String soName = Constants.DEFAULT_SO_NAME;
         try (InputStream input = requireResource(loader, Constants.CONFIG_ASSET_PATH);
              JsonReader reader =
                      new JsonReader(new InputStreamReader(input, StandardCharsets.UTF_8))) {
@@ -194,6 +199,7 @@ public class LSPAppComponentFactoryStub extends AppComponentFactory {
             }
             reader.endObject();
         }
+        Constants.applyAssetPaths(loaderAsset, providerAsset, originAsset, modulesAsset, soDir, soName);
         return sigBypassLevel;
     }
 

@@ -443,9 +443,13 @@ public class MKPatch {
                         usesCleartextTraffic,
                         overrideTargetSdk,
                         overrideTargetSdkValue);
-                config.soName = "lib"
-                        + java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 12)
-                        + ".so";
+                String assetToken = java.util.UUID.randomUUID().toString().replace("-", "").substring(0, 12);
+                config.soDir = "assets/mkpatch/" + assetToken + "/so/";
+                config.soName = "lib" + assetToken + ".so";
+                config.loaderAsset = "assets/mkpatch/" + assetToken + ".bin";
+                config.providerAsset = "assets/mkpatch/" + assetToken + ".dex";
+                config.originAsset = "assets/mkpatch/" + assetToken + ".dat";
+                config.modulesAsset = "assets/mkpatch/" + assetToken + "/modules/";
                 final var configBytes = new Gson().toJson(config).getBytes(StandardCharsets.UTF_8);
                 final var metadata = Base64.getEncoder().encodeToString(configBytes);
 
@@ -474,25 +478,27 @@ public class MKPatch {
                 }
 
                 if (isInjectProvider) {
-                    injectProviderDex(srcZip, zipMaker, addedEntries);
+                    injectProviderDex(srcZip, zipMaker, addedEntries, config);
                 }
 
                 logger.i("Adding loader dex...");
-                try (var is = getClass().getClassLoader().getResourceAsStream(LOADER_DEX_ASSET_PATH)) {
+                try (var is = getClass().getClassLoader().getResourceAsStream(
+                        Constants.DEFAULT_LOADER_DEX_ASSET_PATH)) {
                     if (is == null) {
-                        throw new PatchError("Fatal: Could not find " + LOADER_DEX_ASSET_PATH + " in the patcher resources!");
+                        throw new PatchError("Fatal: Could not find "
+                                + Constants.DEFAULT_LOADER_DEX_ASSET_PATH + " in the patcher resources!");
                     }
-                    zipMaker.putNextEntry(LOADER_DEX_ASSET_PATH);
+                    zipMaker.putNextEntry(config.loaderAsset);
                     zipMaker.writeFully(is);
                     zipMaker.closeEntry();
-                    addedEntries.add(LOADER_DEX_ASSET_PATH);
+                    addedEntries.add(config.loaderAsset);
                 } catch (Throwable e) {
                     throw new PatchError("Error when adding loader.bin", e);
                 }
 
                 logger.i("Adding native lib...");
                 for (String arch : ARCHES) {
-                    String entryName = "assets/mkpatch/so/" + arch + "/" + config.soName;
+                    String entryName = config.soDir + arch + "/" + config.soName;
                     String resourceName = "assets/mkpatch/so/" + arch + "/libmkpatch.so";
                     try (var is = getClass().getClassLoader().getResourceAsStream(resourceName)) {
                         if (is == null) {
@@ -511,14 +517,14 @@ public class MKPatch {
                 }
 
                 if (!useManager) {
-                    embedModules(zipMaker, addedEntries);
+                    embedModules(zipMaker, addedEntries, config.modulesAsset);
                 }
 
                 logger.d("Creating nested apk link...");
                 ZipMaker.HostEntryHolder hostEntryHolder = null;
                 if (embedOriginal) {
-                    hostEntryHolder = zipMaker.putNextHostEntry(ORIGINAL_APK_ASSET_PATH, srcZip);
-                    addedEntries.add(ORIGINAL_APK_ASSET_PATH);
+                    hostEntryHolder = zipMaker.putNextHostEntry(config.originAsset, srcZip);
+                    addedEntries.add(config.originAsset);
                 }
 
                 for (ZipEntry entry : srcZip.getEntries()) {
@@ -629,7 +635,7 @@ public class MKPatch {
      * main dex sequence. This enables native MultiDex loading across all Android versions
      * and avoids fragile runtime reflection into Dalvik/ART ClassLoader internals.
      */
-    void injectProviderDex(ZipFile srcZip, ZipMaker zipMaker, Set<String> addedEntries) {
+    void injectProviderDex(ZipFile srcZip, ZipMaker zipMaker, Set<String> addedEntries, PatchConfig config) {
         int maxDexIndex = 0;
         if (injectDex) {
             for (ZipEntry entry : srcZip.getEntries()) {
@@ -652,11 +658,11 @@ public class MKPatch {
             addedEntries.add(providerDexName);
             logger.i("Provider dex injected as " + providerDexName);
 
-            zipMaker.putNextEntry(Constants.PROVIDER_DEX_ASSET_PATH);
+            zipMaker.putNextEntry(config.providerAsset);
             zipMaker.writeFully(new ByteArrayInputStream(dexBytes));
             zipMaker.closeEntry();
-            addedEntries.add(Constants.PROVIDER_DEX_ASSET_PATH);
-            logger.i("Provider dex asset injected as " + Constants.PROVIDER_DEX_ASSET_PATH);
+            addedEntries.add(config.providerAsset);
+            logger.i("Provider dex asset injected as " + config.providerAsset);
         } catch (PatchError e) {
             throw e;
         } catch (Throwable e) {
@@ -729,7 +735,7 @@ public class MKPatch {
         }
     }
 
-    private void embedModules(ZipMaker zipMaker, Set<String> addedEntries) {
+    private void embedModules(ZipMaker zipMaker, Set<String> addedEntries, String modulesAsset) {
         if (modules.isEmpty()) return;
         logger.i("Embedding modules...");
         Set<String> embedded = new LinkedHashSet<>();
@@ -749,7 +755,7 @@ public class MKPatch {
                         continue;
                     }
                     logger.i("  - " + packageName);
-                    String entryName = EMBEDDED_MODULES_ASSET_PATH + packageName + ".apk";
+                    String entryName = modulesAsset + packageName + ".apk";
                     zipMaker.putNextEntry(entryName);
                     zipMaker.writeFully(fileIs);
                     zipMaker.closeEntry();

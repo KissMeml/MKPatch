@@ -20,8 +20,13 @@ public class PatchConfig {
     public final boolean overrideTargetSdk;
     public final int overrideTargetSdkValue;
 
-    /** Per-patch name of the injected native library (without the so/ directory). */
-    public String soName = "libmkpatch.so";
+    /** Per-patch asset layout; defaults keep old patched APKs working. */
+    public String soName = Constants.DEFAULT_SO_NAME;
+    public String soDir = Constants.DEFAULT_SO_DIR;
+    public String loaderAsset = Constants.DEFAULT_LOADER_DEX_ASSET_PATH;
+    public String providerAsset = Constants.DEFAULT_PROVIDER_DEX_ASSET_PATH;
+    public String originAsset = Constants.DEFAULT_ORIGINAL_APK_ASSET_PATH;
+    public String modulesAsset = Constants.DEFAULT_EMBEDDED_MODULES_ASSET_PATH;
 
     public PatchConfig(
             boolean useManager,
