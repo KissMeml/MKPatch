@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Android
 import androidx.compose.material.icons.outlined.ArrowUpward
+import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.BlurCircular
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Dashboard
@@ -36,7 +37,9 @@ import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.SettingsBrightness
+import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.NotificationsActive
 import android.Manifest
 import android.os.Build
@@ -200,8 +203,8 @@ fun SettingsScreen() {
                 WelcomeGuide()
                 StorageDirectory()
                 ClearManagerCache()
-                UpdatePreference()
                 BackupPreference()
+                UpdatePreference()
             }
             Spacer(Modifier.height(bottomContentPadding))
         }
@@ -1091,6 +1094,9 @@ private fun UpdatePreference() {
 
     ArrowPreference(
         title = stringResource(R.string.settings_check_update),
+        startAction = {
+            SettingsStartIcon(Icons.Outlined.SystemUpdate)
+        },
         summary = if (checking) {
             stringResource(R.string.update_checking)
         } else if (installing) {
@@ -1214,11 +1220,17 @@ private fun BackupPreference() {
     ArrowPreference(
         title = stringResource(R.string.settings_backup),
         summary = stringResource(R.string.settings_backup_summary),
+        startAction = {
+            SettingsStartIcon(Icons.Outlined.Backup)
+        },
         onClick = { exportLauncher.launch("MKPatch-backup.zip") },
     )
     ArrowPreference(
         title = stringResource(R.string.settings_restore),
         summary = stringResource(R.string.settings_restore_summary),
+        startAction = {
+            SettingsStartIcon(Icons.Outlined.Restore)
+        },
         onClick = { restoreLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
     )
 }
