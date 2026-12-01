@@ -64,8 +64,18 @@ val coreCommitCount = providers.of(GitCommitCountValueSource::class) {
 
 val defaultManagerPackageName by extra("top.mkpatch")
 val apiCode by extra(102)
-val verCode by extra(commitCount)
-val verName by extra("1.1.0")
+
+// Semantic version: versionName is the release, versionCode is derived from it
+// (1.2.3 -> 10203) so releases no longer inherit the raw commit count.
+fun semanticVersionCode(name: String): Int {
+    val parts = name.split('.').map { it.toIntOrNull() ?: 0 }
+    return (parts.getOrElse(0) { 0 } * 10000) +
+        (parts.getOrElse(1) { 0 } * 100) +
+        parts.getOrElse(2) { 0 }
+}
+
+val verName by extra("1.2.0")
+val verCode by extra(semanticVersionCode(verName))
 val coreVerCode by extra(coreCommitCount)
 val coreVerName by extra("v2.2-core")
 val androidMinSdkVersion by extra(28)

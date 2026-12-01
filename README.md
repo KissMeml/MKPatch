@@ -27,6 +27,8 @@ Recent hook-stack stability improvements:
 
 ## Download
 
+Releases use SemVer for `versionName`; `versionCode` is derived as `major*10000 + minor*100 + patch` (for example `1.2.0` -> `10200`).
+
 Stable builds are published on [GitHub Releases](https://github.com/KissMeml/MKPatch-site/releases/latest). CI builds are available as workflow artifacts on the [Actions](https://github.com/KissMeml/MKPatch/actions) page.
 
 ## Usage
