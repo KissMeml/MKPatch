@@ -35,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import android.content.Context
+import android.util.Log
 import android.widget.Toast
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
@@ -51,6 +52,7 @@ import top.yukonga.miuix.kmp.basic.NavigationBar
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.basic.NavigationBarItem
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -166,11 +168,29 @@ fun MainScreen(
     }
 
     LaunchedEffect(Unit) {
+        // Give the network a moment after process start, then retry: the first
+        // check often runs before Wi-Fi/data is fully usable and used to fail
+        // silently, so no dialog ever appeared without a manual tap.
+        delay(1500)
         val prefs = context.getSharedPreferences("update_check", Context.MODE_PRIVATE)
-        val info = runCatching { UpdateChecker.check() }.getOrNull() ?: return@LaunchedEffect
-        if (info.isNewer() && prefs.getLong("last_prompted", 0L) < info.versionCode) {
-            updateInfo = info
+        repeat(3) {
+            val info = runCatching { UpdateChecker.check() }.getOrNull()
+            if (info != null) {
+                Log.d(
+                    "UpdateAuto",
+                    "version=${info.versionCode} newer=${info.isNewer()} " +
+                        "prompted=${prefs.getLong("last_prompted", 0L)}",
+                )
+                if (info.isNewer() &&
+                    prefs.getLong("last_prompted", 0L) < info.versionCode
+                ) {
+                    updateInfo = info
+                }
+                return@LaunchedEffect
+            }
+            delay(2000)
         }
+        Log.w("UpdateAuto", "update check failed after retries")
     }
 
     CompositionLocalProvider(
