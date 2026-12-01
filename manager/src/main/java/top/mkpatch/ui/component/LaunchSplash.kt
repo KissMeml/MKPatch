@@ -1,7 +1,7 @@
 package top.mkpatch.ui.component
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -9,43 +9,42 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import top.mkpatch.R
 
 /**
- * 应用内启动动画：品牌色圆盘淡入，白色 X 两笔依次绘制。
+ * 应用内启动动画：把现有图标拆成四块，从四角滑入拼合，最后淡出。
  *
  * 不依赖系统启动图标动画，ColorOS / MIUI 等把系统 splash 图标隐藏掉的设备也能看到。
  */
 @Composable
 fun LaunchSplash(onFinished: () -> Unit) {
-    val discAlpha = remember { Animatable(0f) }
-    val discScale = remember { Animatable(0.92f) }
-    val firstStroke = remember { Animatable(0f) }
-    val secondStroke = remember { Animatable(0f) }
+    val icon = painterResource(R.drawable.ic_launcher_playstore)
+    val assemble = remember { Animatable(0f) }
     val fade = remember { Animatable(1f) }
 
     LaunchedEffect(Unit) {
-        launch { discAlpha.animateTo(1f, tween(220)) }
-        launch { discScale.animateTo(1f, tween(360, easing = FastOutSlowInEasing)) }
-        launch { firstStroke.animateTo(1f, tween(260, easing = FastOutSlowInEasing)) }
-        launch {
-            delay(200)
-            secondStroke.animateTo(1f, tween(280, easing = FastOutSlowInEasing))
-        }
-        delay(620)
-        fade.animateTo(0f, tween(180, easing = FastOutSlowInEasing))
+        assemble.animateTo(1f, spring(dampingRatio = 0.68f, stiffness = 320f))
+        delay(200)
+        fade.animateTo(0f, tween(180))
         onFinished()
     }
 
@@ -57,41 +56,60 @@ fun LaunchSplash(onFinished: () -> Unit) {
             .pointerInput(Unit) { detectTapGestures { } },
         contentAlignment = Alignment.Center,
     ) {
+        val progress = assemble.value
+        val spread = 1f - progress
+
         Canvas(
             modifier = Modifier
-                .size(156.dp)
+                .size(168.dp)
                 .graphicsLayer {
-                    alpha = discAlpha.value
-                    scaleX = discScale.value
-                    scaleY = discScale.value
-                },
+                    val scale = 0.90f + 0.10f * progress
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .clip(RoundedCornerShape(40.dp)),
         ) {
-            drawCircle(Color(0xFFFED549), radius = size.minDimension / 2f, center = center)
+            val w = size.width
+            val h = size.height
+            val halfW = w / 2f
+            val halfH = h / 2f
+            val offset = size.minDimension * 0.14f * spread
+            val angle = spread * 5f
+            val alpha = (progress * 4f).coerceIn(0f, 1f)
 
-            val stroke = size.minDimension * 0.095f
-            val firstStart = Offset(size.width * 0.32f, size.height * 0.32f)
-            val firstEnd = Offset(size.width * 0.68f, size.height * 0.68f)
-            if (firstStroke.value > 0f) {
-                drawLine(
-                    color = Color.White,
-                    start = firstStart,
-                    end = firstStart + (firstEnd - firstStart) * firstStroke.value,
-                    strokeWidth = stroke,
-                    cap = StrokeCap.Round,
+            val pieces = listOf(
+                Piece(0, 0, -1f, -1f),
+                Piece(1, 0, 1f, -1f),
+                Piece(0, 1, -1f, 1f),
+                Piece(1, 1, 1f, 1f),
+            )
+            pieces.forEach { piece ->
+                val pivot = Offset(
+                    x = piece.column * halfW + halfW / 2f,
+                    y = piece.row * halfH + halfH / 2f,
                 )
-            }
-
-            val secondStart = Offset(size.width * 0.68f, size.height * 0.32f)
-            val secondEnd = Offset(size.width * 0.32f, size.height * 0.68f)
-            if (secondStroke.value > 0f) {
-                drawLine(
-                    color = Color.White,
-                    start = secondStart,
-                    end = secondStart + (secondEnd - secondStart) * secondStroke.value,
-                    strokeWidth = stroke,
-                    cap = StrokeCap.Round,
-                )
+                withTransform({
+                    translate(piece.sx * offset, piece.sy * offset)
+                    rotate(piece.sx * angle, pivot)
+                    clipRect(
+                        left = piece.column * halfW,
+                        top = piece.row * halfH,
+                        right = (piece.column + 1) * halfW,
+                        bottom = (piece.row + 1) * halfH,
+                    )
+                }) {
+                    with(icon) {
+                        draw(Size(w, h), alpha = alpha)
+                    }
+                }
             }
         }
     }
 }
+
+private data class Piece(
+    val column: Int,
+    val row: Int,
+    val sx: Float,
+    val sy: Float,
+)
