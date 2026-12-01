@@ -3,6 +3,7 @@ package top.mkpatch.ui.activity
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -29,6 +31,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import coil.compose.AsyncImage
 import top.mkpatch.LSPApplication
 import top.mkpatch.config.Configs
@@ -77,6 +80,10 @@ import kotlin.system.exitProcess
 
 class MainActivity : ComponentActivity() {
 
+    private var contentReady = false
+    private var splashStartedAt = 0L
+    private val splashAnimationDurationMs = 500L
+
     override fun attachBaseContext(newBase: Context) {
         val prefs = newBase.getSharedPreferences("settings", Context.MODE_PRIVATE)
         val language = LSPApplication.normalizeLanguageTag(prefs.getString("language", "") ?: "")
@@ -84,7 +91,12 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        val splashScreen = installSplashScreen()
+        splashStartedAt = SystemClock.uptimeMillis()
         super.onCreate(savedInstanceState)
+        splashScreen.setKeepOnScreenCondition {
+            !contentReady || SystemClock.uptimeMillis() - splashStartedAt < splashAnimationDurationMs
+        }
 
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.auto(
@@ -311,6 +323,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+                SideEffect { contentReady = true }
             }
         }
     }

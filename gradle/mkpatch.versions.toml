@@ -9,6 +9,7 @@ commons-io = "2.20.0"
 beust-jcommander = "1.82"
 google-gson = "2.13.1"
 core-ktx = "1.17.0"
+splashscreen = "1.2.0"
 miuix = "0.9.4"
 haze = "2.0.0-alpha01"
 backdrop = "1.0.6"
@@ -27,6 +28,7 @@ kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
 # Androidx Libraries
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }
+androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "splashscreen" }
 androidx-customview = "androidx.customview:customview:1.2.0"
 androidx-customview-poolingcontainer = "androidx.customview:customview-poolingcontainer:1.1.0"
 androidx-activity-compose = "androidx.activity:activity-compose:1.10.1"

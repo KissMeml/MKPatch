@@ -151,6 +151,7 @@ dependencies {
     implementation(mkpatch.androidx.compose.ui)
     implementation(mkpatch.androidx.compose.ui.tooling.preview)
     implementation(mkpatch.androidx.core.ktx)
+    implementation(mkpatch.androidx.core.splashscreen)
     implementation("com.google.android.material:material:1.12.0")
     implementation(mkpatch.androidx.datastore.preferences)
     implementation(mkpatch.coil.compose)
