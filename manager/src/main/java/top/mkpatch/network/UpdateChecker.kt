@@ -1,5 +1,6 @@
 package top.mkpatch.network
 
+import android.util.Log
 import com.google.gson.Gson
 import com.google.gson.JsonParser
 import kotlinx.coroutines.Dispatchers
@@ -56,6 +57,7 @@ object UpdateChecker {
                 try {
                     return@withContext fetch(client, url)
                 } catch (t: Throwable) {
+                    Log.e("UpdateChecker", "source failed: $url", t)
                     lastError = t
                 }
             }
