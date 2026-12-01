@@ -6,12 +6,11 @@
         <item name="android:windowLightStatusBar">true</item>
     </style>
 
-    <!-- 启动画面：白色背景 + 品牌色 X 逐笔绘制动画（与 KernelSU 同款机制） -->
+    <!-- 启动画面：白色底图，不显示系统图标；动画由应用内 LaunchSplash 负责，
+         避免部分 OEM 启动器把系统启动图标隐藏掉导致看不到动画。 -->
     <style name="Theme.MKPatch.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@android:color/white</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
-        <item name="windowSplashScreenIconBackgroundColor">@android:color/white</item>
-        <item name="windowSplashScreenAnimationDuration">500</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_blank</item>
         <item name="postSplashScreenTheme">@style/Theme.MKPatch</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
