@@ -10,6 +10,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
@@ -1123,15 +1125,26 @@ private fun UpdatePreference() {
     if (info != null) {
         OverlayDialog(
             title = stringResource(R.string.update_available_title, info.versionName),
-            summary = stringResource(
-                R.string.update_available_summary,
-                currentVersion,
-                info.versionName,
-                info.notes,
-            ),
             show = true,
             onDismissRequest = { updateInfo = null },
         ) {
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 320.dp)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                Text(
+                    text = stringResource(
+                        R.string.update_available_summary,
+                        currentVersion,
+                        info.versionName,
+                        info.notes,
+                    ),
+                    style = MiuixTheme.textStyles.body2,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                )
+            }
+            Spacer(Modifier.height(16.dp))
             DialogButtonBar(
                 negative = DialogButtonBarAction(
                     text = stringResource(R.string.update_later),

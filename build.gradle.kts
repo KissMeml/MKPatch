@@ -74,7 +74,7 @@ fun semanticVersionCode(name: String): Int {
         parts.getOrElse(2) { 0 }
 }
 
-val verName by extra("1.2.4")
+val verName by extra("1.2.5")
 val verCode by extra(semanticVersionCode(verName))
 val coreVerCode by extra(coreCommitCount)
 val coreVerName by extra("v2.2-core")

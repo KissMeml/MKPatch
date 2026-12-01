@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -17,6 +18,8 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -332,16 +335,22 @@ fun MainScreen(
                             color = MiuixTheme.colorScheme.onSurface,
                         )
                         Spacer(Modifier.height(10.dp))
-                        Text(
-                            text = stringResource(
-                                R.string.update_available_summary,
-                                BuildConfig.VERSION_NAME,
-                                pendingUpdate.versionName,
-                                pendingUpdate.notes,
-                            ),
-                            style = MiuixTheme.textStyles.body2,
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                        )
+                        Column(
+                            modifier = Modifier
+                                .heightIn(max = 320.dp)
+                                .verticalScroll(rememberScrollState()),
+                        ) {
+                            Text(
+                                text = stringResource(
+                                    R.string.update_available_summary,
+                                    BuildConfig.VERSION_NAME,
+                                    pendingUpdate.versionName,
+                                    pendingUpdate.notes,
+                                ),
+                                style = MiuixTheme.textStyles.body2,
+                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            )
+                        }
                         Spacer(Modifier.height(18.dp))
                         DialogButtonBar(
                             negative = DialogButtonBarAction(
