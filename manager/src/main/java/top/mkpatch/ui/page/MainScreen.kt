@@ -309,6 +309,7 @@ fun MainScreen(
         if (pendingUpdate != null) {
             OverlayDialog(
                 title = stringResource(R.string.update_available_title, pendingUpdate.versionName),
+                renderInRootScaffold = false,
                 summary = stringResource(
                     R.string.update_available_summary,
                     BuildConfig.VERSION_NAME,
