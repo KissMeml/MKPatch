@@ -45,7 +45,7 @@
         android:supportsRtl="true"
         android:largeHeap="true"
         android:requestLegacyExternalStorage="true"
-        android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+        android:theme="@style/Theme.MKPatch">
         
         <!-- 专门为小米手机桌面卸载添加了提示，提升用户体验 -->
         <meta-data
