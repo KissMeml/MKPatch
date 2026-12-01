@@ -1,14 +1,15 @@
 package top.mkpatch.network
 
 import android.content.Context
-import android.content.pm.PackageInstaller
+import android.content.Intent
+import android.provider.Settings
+import androidx.core.net.toUri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import top.mkpatch.install.ApkInstallSet
-import top.mkpatch.install.SystemInstallResult
-import top.mkpatch.install.SystemPackageInstaller
+import top.mkpatch.R
+import top.mkpatch.install.ThirdPartyPackageInstaller
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
@@ -70,16 +71,23 @@ object UpdateInstaller {
         }
 
         onPhase(Phase.INSTALLING)
-        val installSet = ApkInstallSet.fromFiles(context, listOf(apk))
-        return@withContext when (val result = SystemPackageInstaller.install(context, installSet)) {
-            is SystemInstallResult.Completed -> {
-                val ok = result.status == PackageInstaller.STATUS_SUCCESS
-                Result(ok, result.message)
+        if (!context.packageManager.canRequestPackageInstalls()) {
+            runCatching {
+                context.startActivity(
+                    Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
+                        .setData("package:${context.packageName}".toUri())
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
             }
-
-            SystemInstallResult.PermissionRequired -> {
-                Result(false, "Install permission required")
-            }
+            return@withContext Result(false, context.getString(R.string.update_allow_unknown_sources))
+        }
+        val launched = runCatching {
+            ThirdPartyPackageInstaller.install(context, apk, context.packageName)
+        }.getOrDefault(false)
+        return@withContext if (launched) {
+            Result(true, context.getString(R.string.update_installer_opened))
+        } else {
+            Result(false, context.getString(R.string.update_installer_unavailable))
         }
     }
 }

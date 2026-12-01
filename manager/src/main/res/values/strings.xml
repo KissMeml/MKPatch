@@ -254,6 +254,10 @@
     <string name="update_installing">Installing update…</string>
     <string name="update_install_success">Update installed</string>
     <string name="update_install_failed">Update failed</string>
+    <string name="update_allow_unknown_sources">Allow installing unknown apps, then try again</string>
+    <string name="update_installer_opened">System installer opened, please confirm the install</string>
+    <string name="update_installer_unavailable">Could not open the system installer</string>
+
 
 
     <string name="repo_module_detail">Module details</string>

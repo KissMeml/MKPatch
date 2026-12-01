@@ -1163,10 +1163,11 @@ private fun UpdatePreference() {
                                 onPhase = { phase = it },
                             )
                             installing = false
-                            val text = context.getString(
-                                if (result.success) R.string.update_install_success
-                                else R.string.update_install_failed,
-                            ) + (result.message?.let { ": $it" } ?: "")
+                            val text = result.message?.takeIf { it.isNotBlank() }
+                                ?: context.getString(
+                                    if (result.success) R.string.update_install_success
+                                    else R.string.update_install_failed,
+                                )
                             Toast.makeText(context, text, Toast.LENGTH_LONG).show()
                         }
                     },
