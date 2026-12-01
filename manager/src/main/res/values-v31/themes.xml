@@ -7,6 +7,5 @@
         <item name="android:windowSplashScreenBackground">@android:color/white</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_playstore</item>
         <item name="android:windowSplashScreenIconBackgroundColor">@android:color/white</item>
-        <item name="android:postSplashScreenTheme">@style/Theme.MKPatch</item>
     </style>
 </resources>
