@@ -11,6 +11,8 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        // Maven Central rate-limits CI runners; HiddenApiBypass 6.2 is vendored here.
+        maven { url = uri(rootDir.resolve("libs/maven")) }
         google()
         mavenCentral()
         maven { url = uri("https://jitpack.io") }
