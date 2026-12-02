@@ -55,46 +55,78 @@ object BackupManager {
 
     data class Result(val ok: Boolean, val summary: String)
 
-    suspend fun export(context: Context, uri: Uri): Result = withContext(Dispatchers.IO) {
-        runCatching {
-            val theme = ThemeConfig.getThemeFlow(context).first()
-            val settings = JSONObject().apply {
-                put("app", "MKPatch")
-                put("appVersion", BuildConfig.VERSION_NAME)
-                put("themeMode", theme.themeMode.value)
-                put("monet", theme.useMonet)
-                put("customColor", theme.customColor)
-                put("keystorePreset", Configs.keyStorePreset.prefValue)
-                put("dnsProvider", NetworkDns.selectedProvider().name)
-                put("repoBaseUrl", Configs.repoBaseUrl)
-                put("language", Configs.language)
-                put("outputFullLog", Configs.outputFullLog)
-                put("installNotification", Configs.installNotificationEnabled)
-                put("installAllUsers", Configs.installAllUsers)
-            }
+    /** 备份范围。恢复端对缺失的分段会自动跳过，因此旧备份仍然兼容。 */
+    data class ScopeOptions(
+        val settings: Boolean = true,
+        val scope: Boolean = true,
+        val signatures: Boolean = true,
+    ) {
+        val isEmpty: Boolean get() = !settings && !scope && !signatures
 
-            val modules = ConfigManager.getAllConfiguredModules()
+        val selectedNames: List<String>
+            get() = buildList {
+                if (settings) add("settings")
+                if (scope) add("scope")
+                if (signatures) add("signatures")
+            }
+    }
+
+    suspend fun export(
+        context: Context,
+        uri: Uri,
+        options: ScopeOptions = ScopeOptions(),
+    ): Result = withContext(Dispatchers.IO) {
+        runCatching {
+            if (options.isEmpty) return@runCatching Result(false, "没有选择要备份的内容")
+
+            val settings = if (options.settings) {
+                val theme = ThemeConfig.getThemeFlow(context).first()
+                JSONObject().apply {
+                    put("app", "MKPatch")
+                    put("appVersion", BuildConfig.VERSION_NAME)
+                    put("themeMode", theme.themeMode.value)
+                    put("monet", theme.useMonet)
+                    put("customColor", theme.customColor)
+                    put("keystorePreset", Configs.keyStorePreset.prefValue)
+                    put("dnsProvider", NetworkDns.selectedProvider().name)
+                    put("repoBaseUrl", Configs.repoBaseUrl)
+                    put("language", Configs.language)
+                    put("outputFullLog", Configs.outputFullLog)
+                    put("installNotification", Configs.installNotificationEnabled)
+                    put("installAllUsers", Configs.installAllUsers)
+                }
+            } else null
+
+            val modules = if (options.scope) ConfigManager.getAllConfiguredModules() else emptyList()
             val scopeJson = JSONObject()
             val modulePaths = JSONObject()
             val enabled = JSONArray()
-            modules.forEach { module ->
-                enabled.put(module.pkgName)
-                modulePaths.put(module.pkgName, module.apkPath)
-                val apps = ConfigManager.getAppsForModule(module.pkgName)
-                scopeJson.put(module.pkgName, JSONArray(apps))
+            if (options.scope) {
+                modules.forEach { module ->
+                    enabled.put(module.pkgName)
+                    modulePaths.put(module.pkgName, module.apkPath)
+                    val apps = ConfigManager.getAppsForModule(module.pkgName)
+                    scopeJson.put(module.pkgName, JSONArray(apps))
+                }
             }
-            val scope = JSONObject().apply {
-                put("enabledModules", enabled)
-                put("scope", scopeJson)
-                put("modules", modulePaths)
-            }
+            val scope = if (options.scope) {
+                JSONObject().apply {
+                    put("enabledModules", enabled)
+                    put("scope", scopeJson)
+                    put("modules", modulePaths)
+                }
+            } else null
 
-            val signatures = JSONObject().apply {
-                put("default", Configs.keyStorePreset.prefValue)
-                put("profiles", JSONArray())
-            }
-            val customKey = if (Configs.keyStorePreset == KeystorePreset.CUSTOM) MyKeyStore.file else null
-            if (customKey != null && customKey.isFile) {
+            val signatures = if (options.signatures) {
+                JSONObject().apply {
+                    put("default", Configs.keyStorePreset.prefValue)
+                    put("profiles", JSONArray())
+                }
+            } else null
+            val customKey = if (options.signatures && Configs.keyStorePreset == KeystorePreset.CUSTOM) {
+                MyKeyStore.file
+            } else null
+            if (signatures != null && customKey != null && customKey.isFile) {
                 signatures.put(
                     "profiles",
                     JSONArray().put(
@@ -114,7 +146,7 @@ object BackupManager {
                 put("app", "MKPatch")
                 put("appVersion", BuildConfig.VERSION_NAME)
                 put("createdAt", System.currentTimeMillis())
-                put("scopes", JSONArray(listOf("settings", "scope", "signatures")))
+                put("scopes", JSONArray(options.selectedNames))
             }
 
             context.contentResolver.openOutputStream(uri, "wt")?.use { output ->
@@ -125,9 +157,9 @@ object BackupManager {
                         zip.closeEntry()
                     }
                     entry(MANIFEST, manifest.toString(2))
-                    entry(SETTINGS, settings.toString(2))
-                    entry(SCOPE, scope.toString(2))
-                    entry(SIGNATURES, signatures.toString(2))
+                    if (settings != null) entry(SETTINGS, settings.toString(2))
+                    if (scope != null) entry(SCOPE, scope.toString(2))
+                    if (signatures != null) entry(SIGNATURES, signatures.toString(2))
                     if (customKey != null && customKey.isFile) {
                         zip.putNextEntry(ZipEntry(SIGNATURE_BIN))
                         customKey.inputStream().use { it.copyTo(zip) }
@@ -136,10 +168,13 @@ object BackupManager {
                 }
             } ?: error("Cannot open backup destination")
 
-            Result(
-                true,
-                "已备份 ${modules.size} 个模块与 ${scopeJson.length()} 组作用域",
-            )
+            val summary = buildString {
+                append("已备份：")
+                if (options.settings) append("设置；")
+                if (options.scope) append("${modules.size} 个模块与 ${scopeJson.length()} 组作用域；")
+                if (options.signatures) append("签名；")
+            }.trimEnd('；')
+            Result(true, summary)
         }.getOrElse { Result(false, it.message ?: "备份失败") }
     }
 

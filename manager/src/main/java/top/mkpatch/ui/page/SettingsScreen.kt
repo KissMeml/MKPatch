@@ -83,6 +83,7 @@ import top.mkpatch.config.ThemeMode
 import top.mkpatch.config.ThemeSettings
 import top.mkpatch.config.dataStore
 import top.mkpatch.manager.BackupManager
+import top.mkpatch.manager.CrashCapture
 import top.mkpatch.manager.ManagerCacheCleaner
 import top.mkpatch.manager.ManagerLogger
 import top.mkpatch.BuildConfig
@@ -105,6 +106,7 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.Slider
+import top.yukonga.miuix.kmp.basic.Switch
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
@@ -124,6 +126,9 @@ import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.io.IOException
 import java.security.GeneralSecurityException
 import java.security.KeyStore
@@ -203,6 +208,7 @@ fun SettingsScreen() {
                 WelcomeGuide()
                 StorageDirectory()
                 ClearManagerCache()
+                CrashLogPreference()
                 BackupPreference()
                 UpdatePreference()
             }
@@ -1198,12 +1204,16 @@ private fun UpdatePreference() {
 private fun BackupPreference() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var showOptions by remember { mutableStateOf(false) }
+    var options by remember { mutableStateOf(BackupManager.ScopeOptions()) }
+    var pendingOptions by remember { mutableStateOf(BackupManager.ScopeOptions()) }
+
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/zip")
     ) { uri ->
         uri ?: return@rememberLauncherForActivityResult
         scope.launch {
-            val result = BackupManager.export(context, uri)
+            val result = BackupManager.export(context, uri, pendingOptions)
             Toast.makeText(context, result.summary, Toast.LENGTH_LONG).show()
         }
     }
@@ -1223,7 +1233,10 @@ private fun BackupPreference() {
         startAction = {
             SettingsStartIcon(Icons.Outlined.Backup)
         },
-        onClick = { exportLauncher.launch("MKPatch-backup.zip") },
+        onClick = {
+            options = BackupManager.ScopeOptions()
+            showOptions = true
+        },
     )
     ArrowPreference(
         title = stringResource(R.string.settings_restore),
@@ -1233,6 +1246,134 @@ private fun BackupPreference() {
         },
         onClick = { restoreLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*")) },
     )
+
+    if (showOptions) {
+        OverlayDialog(
+            title = stringResource(R.string.settings_backup),
+            show = true,
+            onDismissRequest = { showOptions = false },
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                BackupScopeRow(
+                    title = stringResource(R.string.settings_backup_settings),
+                    checked = options.settings,
+                    onCheckedChange = { options = options.copy(settings = it) },
+                )
+                BackupScopeRow(
+                    title = stringResource(R.string.settings_backup_scope),
+                    checked = options.scope,
+                    onCheckedChange = { options = options.copy(scope = it) },
+                )
+                BackupScopeRow(
+                    title = stringResource(R.string.settings_backup_signatures),
+                    checked = options.signatures,
+                    onCheckedChange = { options = options.copy(signatures = it) },
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            DialogButtonBar(
+                negative = DialogButtonBarAction(
+                    text = stringResource(android.R.string.cancel),
+                    onClick = { showOptions = false },
+                ),
+                positive = DialogButtonBarAction(
+                    text = stringResource(R.string.settings_backup),
+                    onClick = {
+                        if (!options.isEmpty) {
+                            pendingOptions = options
+                            showOptions = false
+                            exportLauncher.launch("MKPatch-backup.zip")
+                        }
+                    },
+                ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun CrashLogPreference() {
+    val context = LocalContext.current
+    var crash by remember { mutableStateOf(CrashCapture.read(context)) }
+    var show by remember { mutableStateOf(false) }
+    val timeFormat = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()) }
+
+    ArrowPreference(
+        title = stringResource(R.string.settings_crash_log),
+        summary = crash?.let {
+            stringResource(R.string.settings_crash_log_summary, timeFormat.format(Date(it.time)))
+        } ?: stringResource(R.string.settings_crash_log_none),
+        startAction = {
+            SettingsStartIcon(Icons.Outlined.BugReport)
+        },
+        onClick = {
+            if (crash != null) {
+                show = true
+            } else {
+                Toast.makeText(context, R.string.crash_log_empty, Toast.LENGTH_SHORT).show()
+            }
+        },
+    )
+
+    val record = crash
+    if (show && record != null) {
+        OverlayDialog(
+            title = stringResource(R.string.settings_crash_log),
+            show = true,
+            onDismissRequest = { show = false },
+        ) {
+            Text(
+                text = record.text,
+                style = MiuixTheme.textStyles.body2,
+                modifier = Modifier
+                    .heightIn(max = 360.dp)
+                    .verticalScroll(rememberScrollState()),
+            )
+            Spacer(Modifier.height(16.dp))
+            DialogButtonBar(
+                negative = DialogButtonBarAction(
+                    text = stringResource(R.string.crash_log_clear),
+                    onClick = {
+                        CrashCapture.clear(context)
+                        crash = null
+                        show = false
+                    },
+                ),
+                positive = DialogButtonBarAction(
+                    text = stringResource(R.string.crash_log_share),
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_SUBJECT, "MKPatch crash report")
+                            putExtra(Intent.EXTRA_TEXT, record.text)
+                        }
+                        context.startActivity(Intent.createChooser(intent, null))
+                    },
+                ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun BackupScopeRow(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            style = MiuixTheme.textStyles.body1,
+            modifier = Modifier.weight(1f),
+        )
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
 }
 
 @Composable

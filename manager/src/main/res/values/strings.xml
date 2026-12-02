@@ -5,6 +5,10 @@
     <string name="installing">Installing</string>
     <string name="uninstall">Uninstall</string>
     <string name="uninstalling">Uninstalling</string>
+    <string name="install_target_title">Install target</string>
+    <string name="install_target_all_users">All users</string>
+    <string name="install_target_all_users_summary">Install for every user and dual-app space on this device</string>
+    <string name="install_target_continue">Continue</string>
     <string name="copy_error">Copy error</string>
     <string name="apps">Apps</string>
     <string name="modules">Modules</string>
@@ -240,6 +244,15 @@
     <string name="settings_backup_summary">Export settings, module scope and signatures as an XPatch-compatible ZIP</string>
     <string name="settings_restore">Restore backup</string>
     <string name="settings_restore_summary">Import an MKPatch or XPatch backup ZIP</string>
+    <string name="settings_backup_settings">Settings</string>
+    <string name="settings_backup_scope">Module scope</string>
+    <string name="settings_backup_signatures">Signatures</string>
+    <string name="settings_crash_log">Crash log</string>
+    <string name="settings_crash_log_summary">Last crash: %1$s</string>
+    <string name="settings_crash_log_none">No crashes recorded</string>
+    <string name="crash_log_empty">No crash log</string>
+    <string name="crash_log_clear">Clear</string>
+    <string name="crash_log_share">Share</string>
 
     <string name="settings_check_update_summary">Current version %1$s — check the official site for the latest build</string>
     <string name="update_available_title">New version %1$s</string>

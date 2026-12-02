@@ -41,6 +41,7 @@ import mkpatch.util.NeoPackageManager
 import mkpatch.util.NeoPackageManager.AppInfo
 import mkpatch.util.ShizukuApi
 import top.mkpatch.R
+import top.mkpatch.config.Configs
 import top.mkpatch.lspApp
 import top.mkpatch.ui.component.ShimmerAnimation
 import top.mkpatch.ui.page.Navigator
@@ -57,6 +58,7 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.SmallTitle
+import top.yukonga.miuix.kmp.basic.Switch
 import top.yukonga.miuix.kmp.basic.SnackbarResult
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
@@ -369,6 +371,51 @@ fun UninstallConfirmationDialog(
 }
 
 @Composable
+private fun InstallTargetDialog(
+    installAllUsers: Boolean,
+    onAllUsersChange: (Boolean) -> Unit,
+    onDismiss: () -> Unit,
+    onConfirm: () -> Unit,
+) {
+    OverlayDialog(
+        title = stringResource(R.string.install_target_title),
+        show = true,
+        onDismissRequest = onDismiss,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.install_target_all_users),
+                    style = MiuixTheme.textStyles.body1,
+                )
+                Text(
+                    text = stringResource(R.string.install_target_all_users_summary),
+                    style = MiuixTheme.textStyles.body2,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                )
+            }
+            Switch(checked = installAllUsers, onCheckedChange = onAllUsersChange)
+        }
+        Spacer(Modifier.height(16.dp))
+        DialogButtonBar(
+            negative = DialogButtonBarAction(
+                text = stringResource(android.R.string.cancel),
+                onClick = onDismiss,
+            ),
+            positive = DialogButtonBarAction(
+                text = stringResource(R.string.install_target_continue),
+                onClick = onConfirm,
+            ),
+        )
+    }
+}
+
+@Composable
 fun InstallDialog(
     patchApp: AppInfo,
     method: NeoPackageManager.InstallMethod,
@@ -387,11 +434,13 @@ fun InstallDialog(
     }
     var installing by remember { mutableStateOf(0) }
     var installStarted by remember { mutableStateOf(false) }
+    var targetChosen by remember { mutableStateOf(false) }
+    var installAllUsers by remember { mutableStateOf(Configs.installAllUsers) }
     suspend fun doInstall() {
-        Log.i(TAG, "Installing ${patchApp.app.packageName} with $method")
+        Log.i(TAG, "Installing ${patchApp.app.packageName} with $method (allUsers=$installAllUsers)")
         installStarted = true
         installing = 1
-        val outcome = NeoPackageManager.install(method)
+        val outcome = NeoPackageManager.install(method, installAllUsers)
         installing = 0
         Log.i(TAG, "Installation end: $outcome")
         when (outcome) {
@@ -435,14 +484,25 @@ fun InstallDialog(
         }
     }
 
-    LaunchedEffect(Unit) {
-        if (!uninstallFirst && !installStarted) {
+    LaunchedEffect(targetChosen, uninstallFirst) {
+        if (targetChosen && !uninstallFirst && !installStarted) {
             doInstall()
         }
     }
 
+    if (!targetChosen) {
+        InstallTargetDialog(
+            installAllUsers = installAllUsers,
+            onAllUsersChange = { installAllUsers = it },
+            onDismiss = {
+                onFinish(NeoPackageManager.STATUS_USER_CANCELLED, "User cancelled")
+            },
+            onConfirm = { targetChosen = true },
+        )
+    }
+
     UninstallConfirmationDialog(
-        show = uninstallFirst,
+        show = uninstallFirst && targetChosen,
         onDismiss = { onFinish(NeoPackageManager.STATUS_USER_CANCELLED, "User cancelled") },
         onIgnoreAndInstall = {
             uninstallFirst = false

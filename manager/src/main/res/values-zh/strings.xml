@@ -5,6 +5,10 @@
     <string name="installing">安装中</string>
     <string name="uninstall">卸载</string>
     <string name="uninstalling">卸载中</string>
+    <string name="install_target_title">安装目标</string>
+    <string name="install_target_all_users">所有用户</string>
+    <string name="install_target_all_users_summary">安装到这台设备上的所有用户和分身</string>
+    <string name="install_target_continue">继续安装</string>
     <string name="copy_error">复制错误信息</string>
     <string name="apps">应用</string>
     <string name="modules">模块</string>
@@ -238,6 +242,15 @@
     <string name="settings_backup_summary">导出设置、模块作用域与签名，格式兼容 XPatch</string>
     <string name="settings_restore">恢复备份</string>
     <string name="settings_restore_summary">导入 MKPatch 或 XPatch 的备份 ZIP</string>
+    <string name="settings_backup_settings">设置</string>
+    <string name="settings_backup_scope">模块作用域</string>
+    <string name="settings_backup_signatures">签名</string>
+    <string name="settings_crash_log">崩溃日志</string>
+    <string name="settings_crash_log_summary">上次崩溃：%1$s</string>
+    <string name="settings_crash_log_none">暂无崩溃记录</string>
+    <string name="crash_log_empty">没有崩溃日志</string>
+    <string name="crash_log_clear">清除</string>
+    <string name="crash_log_share">分享</string>
 
     <string name="settings_check_update_summary">当前版本 %1$s，点击检查官网最新版本</string>
     <string name="update_available_title">发现新版本 %1$s</string>

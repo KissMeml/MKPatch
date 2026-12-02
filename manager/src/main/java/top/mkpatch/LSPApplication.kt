@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 import top.mkpatch.manager.AppBroadcastReceiver
+import top.mkpatch.manager.CrashCapture
 import top.mkpatch.manager.ManagerLogger
 import top.mkpatch.manager.ManagerIntegrity
 import top.mkpatch.manager.ModuleScopeSyncStore
@@ -44,6 +45,7 @@ class LSPApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        CrashCapture.install(this)
         ManagerIntegrity.verifyOnStartup(this)
 
         try {

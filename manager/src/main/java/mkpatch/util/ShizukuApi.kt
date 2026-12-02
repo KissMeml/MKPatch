@@ -337,9 +337,11 @@ object ShizukuApi {
         return flags
     }
 
-    suspend fun installApks(installSet: ApkInstallSet): Bundle {
+    suspend fun installApks(
+        installSet: ApkInstallSet,
+        installAllUsers: Boolean = Configs.installAllUsers,
+    ): Bundle {
         ensureReady()
-        val installAllUsers = Configs.installAllUsers
         val result = performInstallApks(installSet, installAllUsers)
         val status = result.getInt(ShizukuService.KEY_STATUS, PackageInstaller.STATUS_FAILURE)
         if (installAllUsers && status != PackageInstaller.STATUS_SUCCESS) {

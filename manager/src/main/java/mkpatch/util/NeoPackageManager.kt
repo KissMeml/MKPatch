@@ -288,7 +288,10 @@ object NeoPackageManager {
         }
     }
 
-    suspend fun install(method: InstallMethod): InstallOutcome {
+    suspend fun install(
+        method: InstallMethod,
+        installAllUsers: Boolean = top.mkpatch.config.Configs.installAllUsers,
+    ): InstallOutcome {
         Log.i(TAG, "Installing patched APK set with $method")
         return withContext(Dispatchers.IO) {
             val installFiles = collectInstallApkFiles()
@@ -306,10 +309,10 @@ object NeoPackageManager {
                     if (launched) {
                         InstallOutcome.Completed(PackageInstaller.STATUS_SUCCESS, "Handoff to $thirdPartyPkg")
                     } else {
-                        performInternalInstall(method, installSet)
+                        performInternalInstall(method, installSet, installAllUsers)
                     }
                 } else {
-                    performInternalInstall(method, installSet)
+                    performInternalInstall(method, installSet, installAllUsers)
                 }
             }.getOrElse { error ->
                 InstallOutcome.Completed(
@@ -330,10 +333,14 @@ object NeoPackageManager {
         }
     }
 
-    private suspend fun performInternalInstall(method: InstallMethod, installSet: ApkInstallSet): InstallOutcome {
+    private suspend fun performInternalInstall(
+        method: InstallMethod,
+        installSet: ApkInstallSet,
+        installAllUsers: Boolean,
+    ): InstallOutcome {
         return when (method) {
             InstallMethod.SHIZUKU -> {
-                val result = ShizukuApi.installApks(installSet)
+                val result = ShizukuApi.installApks(installSet, installAllUsers)
                 InstallOutcome.Completed(
                     result.getInt(
                         ShizukuService.KEY_STATUS,
