@@ -87,6 +87,7 @@ object BackupManager {
                     put("themeMode", theme.themeMode.value)
                     put("monet", theme.useMonet)
                     put("customColor", theme.customColor)
+                    put("floatingGlassLevel", theme.floatingGlassLevel.value)
                     put("keystorePreset", Configs.keyStorePreset.prefValue)
                     put("dnsProvider", NetworkDns.selectedProvider().name)
                     put("repoBaseUrl", Configs.repoBaseUrl)
@@ -212,6 +213,9 @@ object BackupManager {
                     prefs[ThemeConfig.THEME_MODE] = mode.value
                     if (settings.has("monet")) prefs[ThemeConfig.USE_MONET] = settings.optBoolean("monet")
                     if (settings.has("customColor")) prefs[ThemeConfig.CUSTOM_COLOR] = settings.optInt("customColor")
+                    if (settings.has("floatingGlassLevel")) {
+                        prefs[ThemeConfig.FLOATING_GLASS_LEVEL] = settings.optInt("floatingGlassLevel", 1)
+                    }
                 }
                 settings.optString("keystorePreset").takeIf { it.isNotBlank() }?.let { value ->
                     KeystorePreset.fromPrefValue(value, Configs.keyStorePreset).let {

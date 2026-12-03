@@ -78,6 +78,7 @@ import top.mkpatch.ui.util.backgroundAwareCardColors
 import top.mkpatch.ui.util.LocalFloatingBottomBarPadding
 import top.mkpatch.ui.util.LocalFloatingGlassBottomBar
 import top.mkpatch.ui.util.LocalFloatingGlassBottomBarBlur
+import top.mkpatch.ui.util.LocalFloatingGlassAlpha
 import top.mkpatch.ui.util.backgroundAwareCardColors
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -109,6 +110,7 @@ fun MainScreen(
     val density = LocalDensity.current
     val useFloatingGlassBottomBar = LocalFloatingGlassBottomBar.current
     val useFloatingGlassBottomBarBlur = LocalFloatingGlassBottomBarBlur.current
+    val floatingGlassAlpha = LocalFloatingGlassAlpha.current
     var bottomBarHeightPx by remember { mutableIntStateOf(0) }
     val navBarsBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val dynamicFloatingBottomBarPadding by remember(density, useFloatingGlassBottomBar, bottomBarHeightPx, navBarsBottomPadding) {
@@ -236,6 +238,7 @@ fun MainScreen(
                             } else {
                                 FloatingBottomBarMode.None
                             },
+                            liquidGlassAlpha = floatingGlassAlpha,
                             modifier = Modifier
                                 .onSizeChanged { bottomBarHeightPx = it.height }
                                 .padding(horizontal = 12.dp),

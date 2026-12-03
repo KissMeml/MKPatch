@@ -41,6 +41,7 @@ import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.SettingsBrightness
 import androidx.compose.material.icons.outlined.SystemUpdate
 import androidx.compose.material.icons.outlined.NotificationsActive
+import androidx.compose.material.icons.outlined.Opacity
 import android.Manifest
 import android.os.Build
 import top.mkpatch.install.InstallNotificationHelper
@@ -94,6 +95,7 @@ import top.mkpatch.network.UpdateInstaller
 import top.mkpatch.ui.activity.MainActivity
 import top.mkpatch.ui.component.MKPatchScaffold
 import top.mkpatch.config.DEFAULT_CUSTOM_COLOR
+import top.mkpatch.config.FloatingGlassLevel
 import top.mkpatch.config.DEFAULT_CARD_BACKGROUND_ALPHA_PERCENT
 import top.mkpatch.ui.util.BackgroundImageStorage
 import top.mkpatch.ui.util.LocalFloatingBottomBarPadding
@@ -615,17 +617,38 @@ fun AppearanceSettings() {
     )
 
     AnimatedVisibility(visible = useFloatingGlassBottomBar) {
-        SwitchPreference(
-            title = stringResource(R.string.settings_floating_glass_bottom_bar_blur),
-            summary = stringResource(R.string.settings_floating_glass_bottom_bar_blur_summary),
-            checked = useFloatingGlassBottomBarBlur,
-            startAction = {
-                SettingsStartIcon(Icons.Outlined.BlurCircular)
-            },
-            onCheckedChange = { isChecked ->
-                scope.launch { context.dataStore.edit { it[ThemeConfig.USE_FLOATING_GLASS_BOTTOM_BAR_BLUR] = isChecked } }
-            }
-        )
+        Column {
+            SwitchPreference(
+                title = stringResource(R.string.settings_floating_glass_bottom_bar_blur),
+                summary = stringResource(R.string.settings_floating_glass_bottom_bar_blur_summary),
+                checked = useFloatingGlassBottomBarBlur,
+                startAction = {
+                    SettingsStartIcon(Icons.Outlined.BlurCircular)
+                },
+                onCheckedChange = { isChecked ->
+                    scope.launch { context.dataStore.edit { it[ThemeConfig.USE_FLOATING_GLASS_BOTTOM_BAR_BLUR] = isChecked } }
+                }
+            )
+            OverlayDropdownPreference(
+                title = stringResource(R.string.settings_floating_glass_level),
+                summary = stringResource(R.string.settings_floating_glass_level_summary),
+                items = listOf(
+                    stringResource(R.string.glass_level_standard),
+                    stringResource(R.string.glass_level_enhanced),
+                    stringResource(R.string.glass_level_high_transparency),
+                ),
+                selectedIndex = FloatingGlassLevel.entries.indexOf(themeState.floatingGlassLevel),
+                startAction = {
+                    SettingsStartIcon(Icons.Outlined.Opacity)
+                },
+                onSelectedIndexChange = { index ->
+                    val level = FloatingGlassLevel.entries[index]
+                    scope.launch {
+                        context.dataStore.edit { it[ThemeConfig.FLOATING_GLASS_LEVEL] = level.value }
+                    }
+                }
+            )
+        }
     }
 
     BasicComponent(

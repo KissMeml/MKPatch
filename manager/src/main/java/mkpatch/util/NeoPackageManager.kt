@@ -426,36 +426,7 @@ object NeoPackageManager {
                     candidates += selectedFiles
                 }
 
-                // 1. Try unified install set first (1 base or 1 base + split APKs of the same app)
-                val singleSet = runCatching { ApkInstallSet.fromFiles(lspApp, candidates) }
-                if (singleSet.isSuccess) {
-                    val installSet = singleSet.getOrThrow()
-                    val baseFile = installSet.entries.first().file
-                    val splitSourceDirs = installSet.entries
-                        .drop(1)
-                        .map { it.file.absolutePath }
-                        .toTypedArray()
-                    return@runCatching listOf(buildAppInfoFromFile(baseFile, splitSourceDirs, installSet.packageName, installSet.versionCode))
-                }
-
-                // 2. Fallback: Parse individual candidate APKs to support selecting multiple standalone base APKs
-                val parsedCandidates = candidates.mapNotNull { file ->
-                    val pair = readManifestInfo(file) ?: return@mapNotNull null
-                    Triple(file, pair.packageName, pair.splitName)
-                }
-
-                val baseCandidates = parsedCandidates.filter { it.third.isNullOrBlank() }
-                if (baseCandidates.isEmpty()) {
-                    throw singleSet.exceptionOrNull() ?: IOException("APK install set has no base APK")
-                }
-
-                baseCandidates.map { (baseFile, pkgName, _) ->
-                    val matchingSplits = parsedCandidates
-                        .filter { it.second == pkgName && !it.third.isNullOrBlank() }
-                        .map { it.first.absolutePath }
-                        .toTypedArray()
-                    buildAppInfoFromFile(baseFile, matchingSplits, pkgName)
-                }
+                getAppInfoFromCandidateFiles(candidates)
             }.recoverCatching { t ->
                 cleanTmpApkDir()
                 Log.e(TAG, "Failed to load apks", t)
@@ -463,6 +434,68 @@ object NeoPackageManager {
             }
         }
     }
+
+    private fun getAppInfoFromCandidateFiles(candidates: List<File>): List<AppInfo> {
+        // 1. Try unified install set first (1 base or 1 base + split APKs of the same app)
+        val singleSet = runCatching { ApkInstallSet.fromFiles(lspApp, candidates) }
+        if (singleSet.isSuccess) {
+            val installSet = singleSet.getOrThrow()
+            val baseFile = installSet.entries.first().file
+            val splitSourceDirs = installSet.entries
+                .drop(1)
+                .map { it.file.absolutePath }
+                .toTypedArray()
+            return listOf(buildAppInfoFromFile(baseFile, splitSourceDirs, installSet.packageName, installSet.versionCode))
+        }
+
+        // 2. Fallback: Parse individual candidate APKs to support selecting multiple standalone base APKs
+        val parsedCandidates = candidates.mapNotNull { file ->
+            val pair = readManifestInfo(file) ?: return@mapNotNull null
+            Triple(file, pair.packageName, pair.splitName)
+        }
+
+        val baseCandidates = parsedCandidates.filter { it.third.isNullOrBlank() }
+        if (baseCandidates.isEmpty()) {
+            throw singleSet.exceptionOrNull() ?: IOException("APK install set has no base APK")
+        }
+
+        return baseCandidates.map { (baseFile, pkgName, _) ->
+            val matchingSplits = parsedCandidates
+                .filter { it.second == pkgName && !it.third.isNullOrBlank() }
+                .map { it.first.absolutePath }
+                .toTypedArray()
+            buildAppInfoFromFile(baseFile, matchingSplits, pkgName)
+        }
+    }
+
+    suspend fun getAppInfoFromFiles(files: List<File>): Result<List<AppInfo>> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                val candidates = mutableListOf<File>()
+                files.forEachIndexed { index, source ->
+                    val srcName = source.name.replace(DUPLICATE_APK_SUFFIX, ".apk")
+                    if (!isSupportedInputName(srcName)) {
+                        throw IOException("Unsupported file type: $srcName (only .apk, .apks, .xapk and .apkm are supported)")
+                    }
+                    val copiedName = if (isApksArchiveName(srcName)) {
+                        "$index-$srcName"
+                    } else {
+                        sanitizeVisibleFileName(srcName)
+                    }
+                    val copiedFile = uniqueTempFile(copiedName)
+                    source.inputStream().use { input ->
+                        copiedFile.outputStream().use { output -> input.copyTo(output) }
+                    }
+                    val isArchive = isApksArchive(srcName, copiedFile)
+                    candidates += if (isArchive) extractApkArchive(copiedFile, srcName) else listOf(copiedFile)
+                }
+                getAppInfoFromCandidateFiles(candidates)
+            }.recoverCatching { t ->
+                cleanTmpApkDir()
+                Log.e(TAG, "Failed to load apk files", t)
+                throw t
+            }
+        }
 
     private fun readManifestInfo(file: File): top.mkpatch.patch.util.ManifestParser.Pair? = runCatching {
         java.util.zip.ZipFile(file).use { zip ->

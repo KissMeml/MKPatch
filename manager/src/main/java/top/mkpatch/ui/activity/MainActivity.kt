@@ -54,6 +54,9 @@ import top.mkpatch.ui.util.LocalBackgroundImagePath
 import top.mkpatch.ui.util.LocalCardBackgroundAlpha
 import top.mkpatch.ui.util.LocalFloatingGlassBottomBar
 import top.mkpatch.ui.util.LocalFloatingGlassBottomBarBlur
+import top.mkpatch.ui.util.LocalFloatingGlassAlpha
+import top.mkpatch.ui.util.LocalAnimationQuality
+import top.mkpatch.ui.util.rememberAnimationQuality
 import top.mkpatch.ui.util.LocalSnackbarHost
 import android.content.Intent
 import android.net.Uri
@@ -103,6 +106,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             var showLaunchSplash by rememberSaveable { mutableStateOf(true) }
             val systemIsDark = isSystemInDarkTheme()
+            val animationQuality = rememberAnimationQuality()
             val context = LocalContext.current
             val supportsFloatingGlassBottomBarBlur = ThemeConfig.isFloatingGlassBottomBarBlurSupported()
 
@@ -152,6 +156,8 @@ class MainActivity : ComponentActivity() {
                     LocalFloatingGlassBottomBarBlur provides (
                         themeState.useFloatingGlassBottomBarBlur && supportsFloatingGlassBottomBarBlur
                     ),
+                    LocalFloatingGlassAlpha provides themeState.floatingGlassLevel.alpha,
+                    LocalAnimationQuality provides animationQuality,
                 ) {
                     Box(modifier = Modifier.fillMaxSize()) {
                         Crossfade(targetState = themeState.backgroundImageUri, label = "global_background") { path ->

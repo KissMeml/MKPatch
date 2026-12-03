@@ -9,6 +9,7 @@ import android.os.Build
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -82,6 +83,8 @@ import top.mkpatch.ui.component.liquid.rememberCombinedBackdrop
 import top.mkpatch.ui.component.liquid.vibrancy
 import top.mkpatch.ui.component.miuix.animation.DampedDragAnimation
 import top.mkpatch.ui.component.miuix.animation.InteractiveHighlight
+import top.mkpatch.ui.util.AnimationQuality
+import top.mkpatch.ui.util.LocalAnimationQuality
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
@@ -206,6 +209,7 @@ fun <T> FloatingBottomBar(
     onSelectedTabTap: ((index: Int) -> Unit)? = null,
     onTabLongPress: ((index: Int) -> Boolean)? = null,
     liquidGlassBlurRadius: Dp = 4.dp,
+    liquidGlassAlpha: Float = 0.4f,
     dynamicGravityHighlight: Boolean = true,
 ) {
     val isInDark = isSystemInDarkTheme()
@@ -213,10 +217,11 @@ fun <T> FloatingBottomBar(
     val effectiveMode = if (backdrop == null && mode != FloatingBottomBarMode.None) FloatingBottomBarMode.None else mode
     val isLiquidGlassMode = effectiveMode == FloatingBottomBarMode.LiquidGlass
     val isBlurMode = effectiveMode == FloatingBottomBarMode.Blur
+    val reducedMotion = LocalAnimationQuality.current == AnimationQuality.REDUCED
     val isGlassTransparent = isLiquidGlassMode && liquidGlassBlurRadius <= 0.dp
     val containerColor =
         if (isGlassTransparent) Color.Transparent
-        else if (isLiquidGlassMode) colors.containerColor.copy(0.4f)
+        else if (isLiquidGlassMode) colors.containerColor.copy(liquidGlassAlpha)
         else colors.containerColor
 
     val tabsBackdrop = rememberLayerBackdrop()
@@ -282,14 +287,14 @@ fun <T> FloatingBottomBar(
                 }
                 updateValue(targetIndex.toFloat())
                 animationScope.launch {
-                    offsetAnimation.animateTo(0f, spring(1f, 300f, 0.5f))
+                    offsetAnimation.animateTo(0f, if (reducedMotion) snap() else spring(1f, 300f, 0.5f))
                 }
             },
             onDragCancelled = {
                 currentIndex = gestureIndices[0]
                 updateValue(gestureIndices[0].toFloat())
                 animationScope.launch {
-                    offsetAnimation.animateTo(0f, spring(1f, 300f, 0.5f))
+                    offsetAnimation.animateTo(0f, if (reducedMotion) snap() else spring(1f, 300f, 0.5f))
                 }
             },
             onDrag = { _, dragAmount ->
@@ -310,7 +315,8 @@ fun <T> FloatingBottomBar(
             },
             onLongPress = {
                 onTabLongPressUpdated?.invoke(gestureIndices[1]) == true
-            }
+            },
+            reducedMotion = reducedMotion,
         )
     }
 
@@ -630,6 +636,7 @@ fun <T> FloatingGlassBottomBar(
     onSelectedTabTap: ((index: Int) -> Unit)? = null,
     onTabLongPress: ((index: Int) -> Boolean)? = null,
     liquidGlassBlurRadius: Dp = 4.dp,
+    liquidGlassAlpha: Float = 0.4f,
     dynamicGravityHighlight: Boolean = true,
 ) {
     FloatingBottomBar(
@@ -645,6 +652,7 @@ fun <T> FloatingGlassBottomBar(
         onSelectedTabTap = onSelectedTabTap,
         onTabLongPress = onTabLongPress,
         liquidGlassBlurRadius = liquidGlassBlurRadius,
+        liquidGlassAlpha = liquidGlassAlpha,
         dynamicGravityHighlight = dynamicGravityHighlight,
     )
 }

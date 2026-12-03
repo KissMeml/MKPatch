@@ -27,6 +27,8 @@ val LocalFloatingGlassBottomBar = compositionLocalOf { false }
 
 val LocalFloatingGlassBottomBarBlur = compositionLocalOf { true }
 
+val LocalFloatingGlassAlpha = compositionLocalOf { 0.28f }
+
 val LocalFloatingBottomBarPadding = compositionLocalOf { 0.dp }
 
 @Composable

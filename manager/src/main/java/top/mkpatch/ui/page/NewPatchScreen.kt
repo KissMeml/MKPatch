@@ -30,6 +30,7 @@ import top.mkpatch.R
 import top.mkpatch.ui.page.newpatch.ConfiguringFab
 import top.mkpatch.ui.page.newpatch.ConfiguringTopBar
 import top.mkpatch.ui.page.newpatch.DoPatchBody
+import top.mkpatch.ui.page.newpatch.ApkBrowserDialog
 import top.mkpatch.ui.page.newpatch.PatchOptionsBody
 import top.mkpatch.ui.component.MKPatchScaffold
 import top.mkpatch.ui.component.MKPatchTopAppBar
@@ -64,6 +65,7 @@ fun NewPatchScreen(
     val scope = rememberCoroutineScope()
     val errorUnknown = stringResource(R.string.error_unknown)
     val showSelectModuleDialog = remember { mutableStateOf(false) }
+    var showApkBrowser by remember { mutableStateOf(false) }
     var pendingPatchedApp by remember { mutableStateOf<mkpatch.util.NeoPackageManager.AppInfo?>(null) }
     var isExtracting by remember { mutableStateOf(false) }
     var isAnalyzing by remember { mutableStateOf(false) }
@@ -84,6 +86,21 @@ fun NewPatchScreen(
         }
     }
 
+    fun applyAppInfoResult(result: Result<List<mkpatch.util.NeoPackageManager.AppInfo>>) {
+        isAnalyzing = false
+        result.onSuccess {
+            if (it.size > 1) {
+                multiAppCandidates = it
+            } else if (it.isNotEmpty()) {
+                handleAppSelected(it.first())
+            } else {
+                parseErrorMessage = errorUnknown
+            }
+        }.onFailure { error ->
+            parseErrorMessage = error.localizedMessage ?: error.message ?: errorUnknown
+        }
+    }
+
     val apkMimeTypes = arrayOf(
         "application/vnd.android.package-archive",
         "application/zip",
@@ -100,21 +117,7 @@ fun NewPatchScreen(
         }
         scope.launch {
             isAnalyzing = true
-            NeoPackageManager.getAppInfoFromApks(apks)
-                .onSuccess {
-                    isAnalyzing = false
-                    if (it.size > 1) {
-                        multiAppCandidates = it
-                    } else if (it.isNotEmpty()) {
-                        handleAppSelected(it.first())
-                    } else {
-                        parseErrorMessage = errorUnknown
-                    }
-                }
-                .onFailure { error ->
-                    isAnalyzing = false
-                    parseErrorMessage = error.localizedMessage ?: error.message ?: errorUnknown
-                }
+            applyAppInfoResult(NeoPackageManager.getAppInfoFromApks(apks))
         }
     }
 
@@ -124,7 +127,7 @@ fun NewPatchScreen(
         NeoPackageManager.cleanTmpApkDir()
         when (id) {
             ACTION_STORAGE -> {
-                storageLauncher.launch(apkMimeTypes)
+                showApkBrowser = true
                 viewModel.dispatch(ViewAction.DoneInit)
             }
             ACTION_APPLIST -> {
@@ -557,6 +560,28 @@ fun NewPatchScreen(
                 }
             }
         }
+    }
+
+    if (showApkBrowser) {
+        ApkBrowserDialog(
+            onDismiss = {
+                showApkBrowser = false
+                viewModel.reset()
+                navigator.pop()
+            },
+            onSelected = { files ->
+                showApkBrowser = false
+                if (files.isEmpty()) {
+                    viewModel.reset()
+                    navigator.pop()
+                } else {
+                    isAnalyzing = true
+                    scope.launch {
+                        applyAppInfoResult(NeoPackageManager.getAppInfoFromFiles(files))
+                    }
+                }
+            },
+        )
     }
 
 }

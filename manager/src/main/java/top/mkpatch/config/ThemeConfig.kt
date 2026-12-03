@@ -20,6 +20,17 @@ enum class ThemeMode(val value: Int) {
     }
 }
 
+enum class FloatingGlassLevel(val value: Int, val alpha: Float) {
+    STANDARD(0, 0.40f),
+    ENHANCED(1, 0.28f),
+    HIGH_TRANSPARENCY(2, 0.16f);
+
+    companion object {
+        fun fromValue(value: Int): FloatingGlassLevel =
+            entries.firstOrNull { it.value == value } ?: ENHANCED
+    }
+}
+
 data class ThemeSettings(
     val backgroundImageUri: String,
     val useMonet: Boolean,
@@ -28,6 +39,7 @@ data class ThemeSettings(
     val useFloatingGlassBottomBar: Boolean,
     val useFloatingGlassBottomBarBlur: Boolean,
     val cardBackgroundAlphaPercent: Int,
+    val floatingGlassLevel: FloatingGlassLevel = FloatingGlassLevel.ENHANCED,
 )
 
 const val DEFAULT_CUSTOM_COLOR = 0xFF3482FF.toInt()
@@ -43,6 +55,7 @@ object ThemeConfig {
     val USE_FLOATING_GLASS_BOTTOM_BAR = booleanPreferencesKey("use_floating_glass_bottom_bar")
     val USE_FLOATING_GLASS_BOTTOM_BAR_BLUR = booleanPreferencesKey("use_floating_glass_bottom_bar_blur")
     val CARD_BACKGROUND_ALPHA_PERCENT = intPreferencesKey("card_background_alpha_percent")
+    val FLOATING_GLASS_LEVEL = intPreferencesKey("floating_glass_level")
 
     fun isFloatingGlassBottomBarBlurSupported(): Boolean {
         return Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
@@ -58,6 +71,9 @@ object ThemeConfig {
             useFloatingGlassBottomBarBlur = prefs[USE_FLOATING_GLASS_BOTTOM_BAR_BLUR] ?: isFloatingGlassBottomBarBlurSupported(),
             cardBackgroundAlphaPercent = (prefs[CARD_BACKGROUND_ALPHA_PERCENT] ?: DEFAULT_CARD_BACKGROUND_ALPHA_PERCENT)
                 .coerceIn(CARD_BACKGROUND_ALPHA_MIN, CARD_BACKGROUND_ALPHA_MAX),
+            floatingGlassLevel = FloatingGlassLevel.fromValue(
+                prefs[FLOATING_GLASS_LEVEL] ?: FloatingGlassLevel.ENHANCED.value,
+            ),
         )
     }
 }
