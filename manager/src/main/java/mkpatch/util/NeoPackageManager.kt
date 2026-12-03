@@ -24,6 +24,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.parcelize.Parcelize
 import me.zhanghai.android.appiconloader.AppIconLoader
 import top.mkpatch.config.ConfigManager
+import top.mkpatch.manager.UserDirectory
 import top.mkpatch.ShizukuService
 import top.mkpatch.install.ApkInstallSet
 import top.mkpatch.install.SystemInstallResult
@@ -117,6 +118,8 @@ object NeoPackageManager {
     @SuppressLint("StaticFieldLeak")
     private val iconLoader = AppIconLoader(lspApp.resources.getDimensionPixelSize(R.dimen.app_icon_size), false, lspApp)
     private val appIcon = Collections.synchronizedMap(mutableMapOf<String, ImageBitmap>())
+    @Volatile
+    private var listedUserId = UserDirectory.currentUserId()
 
 
     fun hasRealAppListAccess(context: android.content.Context = lspApp): Boolean {
@@ -144,28 +147,39 @@ object NeoPackageManager {
         }.getOrDefault(emptyList())
     }
 
-    suspend fun fetchAppList() {
+    suspend fun fetchAppList(userId: Int = UserDirectory.currentUserId()) {
         val result = withContext(Dispatchers.IO) {
             val pm = lspApp.packageManager
+            val currentUserId = UserDirectory.currentUserId()
+            val isTargetUser = userId == currentUserId
+            var resolvedUserId = userId
             var packages: List<android.content.pm.PackageInfo>
             var isRestrictedScan = false
 
             if (ShizukuApi.isReady) {
-                Log.i(TAG, "Fetching app list using Shizuku API")
+                Log.i(TAG, "Fetching app list for user $userId using Shizuku API")
                 packages = runCatching {
-                    ShizukuApi.getInstalledPackages(PackageManager.GET_META_DATA)
+                    ShizukuApi.getInstalledPackages(PackageManager.GET_META_DATA, userId)
                 }.getOrElse { t ->
-                    Log.e(TAG, "Shizuku failed to fetch package list, falling back to standard PM", t)
+                    Log.e(TAG, "Shizuku failed to fetch package list for user $userId, falling back to current user", t)
+                    resolvedUserId = currentUserId
                     pm.getInstalledPackages(PackageManager.GET_META_DATA)
                 }
             } else {
-                Log.i(TAG, "Fetching app list using standard PackageManager")
+                if (!isTargetUser) {
+                    Log.w(TAG, "Shizuku is unavailable; app list falls back to current user instead of user $userId")
+                } else {
+                    Log.i(TAG, "Fetching app list using standard PackageManager")
+                }
+                resolvedUserId = currentUserId
                 packages = runCatching {
                     pm.getInstalledPackages(PackageManager.GET_META_DATA)
                 }.getOrDefault(emptyList())
             }
 
-            if (packages.isEmpty() || (packages.size == 1 && packages[0].packageName == lspApp.packageName)) {
+            if (resolvedUserId == currentUserId &&
+                (packages.isEmpty() || (packages.size == 1 && packages[0].packageName == lspApp.packageName))
+            ) {
                 isRestrictedScan = true
                 Log.i(TAG, "Standard package list is restricted, using intent query fallback")
                 val fallbackPackages = queryLauncherPackagesFallback(pm)
@@ -197,62 +211,72 @@ object NeoPackageManager {
                 }.awaitAll().filterNotNull().toMutableList()
             }
 
-            // Always preserve and merge known configured modules if missing from scan
-            val existingPackages = collection.map { it.app.packageName }.toSet()
-            val savedModules = ConfigManager.getAllConfiguredModules()
-            for (saved in savedModules) {
-                if (saved.pkgName !in existingPackages) {
-                    val pkgInfo = runCatching {
-                        pm.getPackageInfo(saved.pkgName, PackageManager.GET_META_DATA)
-                    }.getOrNull()
-                    val appInfo = pkgInfo?.applicationInfo
-                    if (pkgInfo != null && appInfo != null) {
-                        val label = runCatching { pm.getApplicationLabel(appInfo).toString() }
-                            .getOrDefault(saved.pkgName)
-                        val moduleMetadata = runCatching {
-                            ModuleMetadataReader.read(pkgInfo, pm)
+            // Always preserve and merge known configured modules if missing from scan.
+            // Cross-user lists must reflect only what that user actually has installed.
+            if (isTargetUser) {
+                val existingPackages = collection.map { it.app.packageName }.toSet()
+                val savedModules = ConfigManager.getAllConfiguredModules()
+                for (saved in savedModules) {
+                    if (saved.pkgName !in existingPackages) {
+                        val pkgInfo = runCatching {
+                            pm.getPackageInfo(saved.pkgName, PackageManager.GET_META_DATA)
                         }.getOrNull()
-                        collection.add(
-                            AppInfo(
-                                app = appInfo,
-                                label = label,
-                                versionName = pkgInfo.versionName ?: "",
-                                versionCode = androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(pkgInfo),
-                                moduleMetadata = moduleMetadata
-                            )
-                        )
-                    } else if (File(saved.apkPath).exists()) {
-                        val archiveInfo = runCatching {
-                            pm.getPackageArchiveInfo(saved.apkPath, PackageManager.GET_META_DATA)
-                        }.getOrNull()
-                        val archiveAppInfo = archiveInfo?.applicationInfo
-                        if (archiveInfo != null && archiveAppInfo != null) {
-                            archiveAppInfo.sourceDir = saved.apkPath
-                            archiveAppInfo.publicSourceDir = saved.apkPath
-                            val label = runCatching { pm.getApplicationLabel(archiveAppInfo).toString() }
+                        val appInfo = pkgInfo?.applicationInfo
+                        if (pkgInfo != null && appInfo != null) {
+                            val label = runCatching { pm.getApplicationLabel(appInfo).toString() }
                                 .getOrDefault(saved.pkgName)
                             val moduleMetadata = runCatching {
-                                ModuleMetadataReader.read(archiveInfo, pm)
+                                ModuleMetadataReader.read(pkgInfo, pm)
                             }.getOrNull()
                             collection.add(
                                 AppInfo(
-                                    app = archiveAppInfo,
+                                    app = appInfo,
                                     label = label,
-                                    versionName = archiveInfo.versionName ?: "",
-                                    versionCode = androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(archiveInfo),
+                                    versionName = pkgInfo.versionName ?: "",
+                                    versionCode = androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(pkgInfo),
                                     moduleMetadata = moduleMetadata
                                 )
                             )
+                        } else if (File(saved.apkPath).exists()) {
+                            val archiveInfo = runCatching {
+                                pm.getPackageArchiveInfo(saved.apkPath, PackageManager.GET_META_DATA)
+                            }.getOrNull()
+                            val archiveAppInfo = archiveInfo?.applicationInfo
+                            if (archiveInfo != null && archiveAppInfo != null) {
+                                archiveAppInfo.sourceDir = saved.apkPath
+                                archiveAppInfo.publicSourceDir = saved.apkPath
+                                val label = runCatching { pm.getApplicationLabel(archiveAppInfo).toString() }
+                                    .getOrDefault(saved.pkgName)
+                                val moduleMetadata = runCatching {
+                                    ModuleMetadataReader.read(archiveInfo, pm)
+                                }.getOrNull()
+                                collection.add(
+                                    AppInfo(
+                                        app = archiveAppInfo,
+                                        label = label,
+                                        versionName = archiveInfo.versionName ?: "",
+                                        versionCode = androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(archiveInfo),
+                                        moduleMetadata = moduleMetadata
+                                    )
+                                )
+                            }
                         }
                     }
                 }
             }
 
             collection.sortWith(compareBy(Collator.getInstance(Locale.getDefault()), AppInfo::label))
+            if (resolvedUserId != listedUserId) {
+                // Icons are keyed by package name; drop them when the visible user changes.
+                appIcon.clear()
+                listedUserId = resolvedUserId
+            }
             val modules = buildMap {
                 collection.forEach { if (it.isXposedModule) put(it.app.packageName, it.app.sourceDir) }
             }
-            ConfigManager.updateModules(modules, isRestrictedScan = isRestrictedScan)
+            if (resolvedUserId == currentUserId) {
+                ConfigManager.updateModules(modules, isRestrictedScan = isRestrictedScan)
+            }
             collection
         }
         withContext(Dispatchers.Main.immediate) {

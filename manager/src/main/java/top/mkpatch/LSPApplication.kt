@@ -77,14 +77,15 @@ class LSPApplication : Application() {
         ShizukuApi.addOnReadyListener {
             globalScope.launch {
                 ModuleScopeSyncStore.syncTrackedModuleScopes()
+                NeoPackageManager.fetchAppList(Configs.targetUserId)
             }
         }
         AppBroadcastReceiver.register(this)
         if (Configs.keepAlive) {
             KeepAliveService.start(this)
         }
-        globalScope.launch { 
-            NeoPackageManager.fetchAppList()
+        globalScope.launch {
+            NeoPackageManager.fetchAppList(Configs.targetUserId)
         }
     }
 

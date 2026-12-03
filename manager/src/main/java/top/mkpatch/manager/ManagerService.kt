@@ -47,7 +47,7 @@ object ManagerService : IFrameworkService.Stub() {
     override fun getLegacyModules(): List<LoadedModule> {
         val app = getCallingPackageName()
         val list = app?.let {
-            runBlocking { ConfigManager.getModuleFilesForApp(it) }
+            runBlocking { ConfigManager.getModuleFilesForApp(it, Binder.getCallingUid() / 100000) }
         }.orEmpty().filter { it.code?.legacy == true }
         Log.d(TAG, "$app calls getLegacyModules: $list")
         return recordModules(list)
@@ -56,11 +56,14 @@ object ManagerService : IFrameworkService.Stub() {
     override fun getModules(): List<LoadedModule> {
         val app = getCallingPackageName()
         val list = app?.let {
-            runBlocking { ConfigManager.getModuleFilesForApp(it) }
+            runBlocking { ConfigManager.getModuleFilesForApp(it, Binder.getCallingUid() / 100000) }
         }.orEmpty().filter { it.code?.legacy == false }
         Log.d(TAG, "$app calls getModules: $list")
         val recorded = recordModules(list)
-        ModuleActivationController.pushToCompanionsAsync(recorded.map { it.packageName })
+        ModuleActivationController.pushToCompanionsAsync(
+            recorded.map { it.packageName },
+            Binder.getCallingUid() / 100000,
+        )
         return recorded
     }
 

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.util.Log
 import kotlinx.coroutines.launch
+import top.mkpatch.config.Configs
 import top.mkpatch.lspApp
 import mkpatch.util.NeoPackageManager
 
@@ -34,7 +35,7 @@ class AppBroadcastReceiver : BroadcastReceiver() {
         if (intent.action in actions || intent.action == Intent.ACTION_UID_REMOVED) {
             lspApp.globalScope.launch {
                 Log.i(TAG, "Received intent: $intent")
-                NeoPackageManager.fetchAppList()
+                NeoPackageManager.fetchAppList(Configs.targetUserId)
             }
         }
     }

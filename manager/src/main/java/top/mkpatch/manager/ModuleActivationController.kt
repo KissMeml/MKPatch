@@ -22,16 +22,19 @@ object ModuleActivationController {
         Thread(runnable, "mkpatch-companion-push").apply { isDaemon = true }
     }
 
-    fun activate(packageName: String): Result<Unit> {
+    fun activate(
+        packageName: String,
+        userId: Int = UserDirectory.currentUserId(),
+    ): Result<Unit> {
         return runCatching {
             ShizukuApi.refreshState()
             check(ShizukuApi.isReady) { "Shizuku is not connected" }
 
             val authority = packageName + IXposedService.AUTHORITY_SUFFIX
-            Log.i(TAG, "Activating LoadedModule display for $packageName via $authority")
+            Log.i(TAG, "Activating LoadedModule display for $packageName via $authority (user $userId)")
             val activityManager = IActivityManager.Stub.asInterface(ShizukuApi.getSystemService("activity"))
             val providerToken = Binder()
-            val providerHolder = activityManager.getContentProviderExternalCompat(authority, providerToken)
+            val providerHolder = activityManager.getContentProviderExternalCompat(authority, providerToken, userId)
             val provider = providerHolder.providerOrThrow(authority)
 
             try {
@@ -50,17 +53,29 @@ object ModuleActivationController {
      * Pushes the module's IXposedService binder to its companion app.
      * Prioritizes Shizuku if connected, and falls back to standard exported ContentProvider call.
      */
-    fun pushToCompanion(packageName: String): Boolean {
-        // 1. Try Shizuku first
+    fun pushToCompanion(
+        packageName: String,
+        userId: Int = UserDirectory.currentUserId(),
+    ): Boolean {
+        // 1. Try Shizuku first. It is the only channel that can address another Android user.
         runCatching {
             ShizukuApi.refreshState()
             if (ShizukuApi.isReady) {
-                val res = activate(packageName)
+                val res = activate(packageName, userId)
                 if (res.isSuccess) return true
             }
         }
 
-        // 2. Fallback to standard exported provider call
+        if (userId != UserDirectory.currentUserId()) {
+            Log.w(
+                TAG,
+                "Skipping companion push for $packageName in user $userId: " +
+                    "the non-Shizuku ContentProvider fallback can only target the current user",
+            )
+            return false
+        }
+
+        // 2. Fallback to standard exported provider call (current user only)
         val authority = packageName + IXposedService.AUTHORITY_SUFFIX
         val uri = Uri.parse("content://$authority")
         return runCatching {
@@ -73,22 +88,29 @@ object ModuleActivationController {
     }
 
     /** Best-effort push to each named module's companion, off the caller's thread. */
-    fun pushToCompanionsAsync(pkgs: Collection<String>) {
+    fun pushToCompanionsAsync(
+        pkgs: Collection<String>,
+        userId: Int = UserDirectory.currentUserId(),
+    ) {
         if (pkgs.isEmpty()) return
         val snapshot = pkgs.toList()
-        pushExecutor.execute { snapshot.forEach { pushToCompanion(it) } }
+        pushExecutor.execute { snapshot.forEach { pushToCompanion(it, userId) } }
     }
 
-    private fun IActivityManager.getContentProviderExternalCompat(authority: String, token: IBinder): Any {
+    private fun IActivityManager.getContentProviderExternalCompat(
+        authority: String,
+        token: IBinder,
+        userId: Int,
+    ): Any {
         val method = javaClass.methods.firstOrNull {
             it.name == "getContentProviderExternal" && it.parameterTypes.size == 4
         } ?: javaClass.methods.firstOrNull {
             it.name == "getContentProviderExternal" && it.parameterTypes.size == 3
         } ?: error("IActivityManager.getContentProviderExternal is unavailable")
         val args = if (method.parameterTypes.size == 4) {
-            arrayOf(authority, currentUserId(), token, TAG)
+            arrayOf(authority, userId, token, TAG)
         } else {
-            arrayOf(authority, currentUserId(), token)
+            arrayOf(authority, userId, token)
         }
         return method.invoke(this, *args)
             ?: error("Provider $authority is unavailable")
@@ -176,7 +198,4 @@ object ModuleActivationController {
         }
     }
 
-    private fun currentUserId(): Int {
-        return Process.myUserHandle().hashCode()
-    }
 }

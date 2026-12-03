@@ -59,14 +59,17 @@ import mkpatch.util.ShizukuApi
 import top.mkpatch.BuildConfig
 import top.mkpatch.R
 import top.mkpatch.config.ConfigManager
+import top.mkpatch.config.Configs
 import top.mkpatch.database.entity.LoadedModule
 import top.mkpatch.manager.DiagnosticLogExporter
 import top.mkpatch.manager.ModuleScopeSyncStore
+import top.mkpatch.manager.UserDirectory
 import top.mkpatch.share.Constants
 import top.mkpatch.share.LSPConfig
 import top.mkpatch.ui.component.MKPatchScaffold
 import top.mkpatch.ui.component.MKPatchTopAppBar
 import top.mkpatch.ui.component.OverlayLoadingDialog
+import top.mkpatch.ui.component.UserSelector
 import top.mkpatch.ui.page.ACTION_APPLIST
 import top.mkpatch.ui.page.Navigator
 import top.mkpatch.ui.page.Route
@@ -120,6 +123,19 @@ fun AppDetailScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val hapticFeedback = LocalHapticFeedback.current
+    var targetUserId by remember { mutableStateOf(Configs.targetUserId) }
+
+    // Keep the selected user valid if it was persisted from another device/session.
+    // Do not discard it before Shizuku can enumerate the users again.
+    LaunchedEffect(Unit) {
+        if (ShizukuApi.isReady) {
+            val users = UserDirectory.users(forceRefresh = true)
+            if (users.none { it.id == targetUserId }) {
+                targetUserId = UserDirectory.currentUserId()
+                Configs.targetUserId = targetUserId
+            }
+        }
+    }
 
     val entry = viewModel.appList.firstOrNull { it.first.app.packageName == packageName }
 
@@ -249,11 +265,13 @@ fun AppDetailScreen(
             (currentVersion != managerVersion) || (patchConfig.managerPackageName != BuildConfig.APPLICATION_ID)
         }
 
-        var moduleCount by remember(packageName) { mutableStateOf<Int?>(null) }
+        var moduleCount by remember(packageName, targetUserId) { mutableStateOf<Int?>(null) }
         val scopeUpdatedText = stringResource(R.string.manage_module_scope_updated)
 
-        LaunchedEffect(packageName) {
-            moduleCount = withContext(Dispatchers.IO) { ConfigManager.getModulesForApp(packageName).size }
+        LaunchedEffect(packageName, targetUserId) {
+            moduleCount = withContext(Dispatchers.IO) {
+                ConfigManager.getModulesForApp(packageName, targetUserId).size
+            }
         }
 
         val colorScheme = MiuixTheme.colorScheme
@@ -337,6 +355,39 @@ fun AppDetailScreen(
                     colors = backgroundAwareCardColors(),
                 ) {
                     if (isLocal) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.manage_module_scope_user),
+                                    fontSize = 16.sp,
+                                    color = colorScheme.onSurface,
+                                )
+                                Text(
+                                    text = stringResource(R.string.manage_module_scope_user_summary),
+                                    fontSize = 12.sp,
+                                    color = colorScheme.onSurfaceVariantSummary,
+                                )
+                            }
+                            UserSelector(
+                                selectedUserId = targetUserId,
+                                onSelect = { id ->
+                                    hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                    targetUserId = id
+                                    Configs.targetUserId = id
+                                    moduleCount = null
+                                    scope.launch {
+                                        val count = withContext(Dispatchers.IO) {
+                                            NeoPackageManager.fetchAppList(id)
+                                            ConfigManager.getModulesForApp(packageName, id).size
+                                        }
+                                        moduleCount = count
+                                    }
+                                },
+                            )
+                        }
                         ArrowPreference(
                             title = stringResource(R.string.manage_module_scope),
                             summary = moduleCount?.let { pluralStringResource(R.plurals.manage_module_scope_count, it, it) },
@@ -344,34 +395,51 @@ fun AppDetailScreen(
                             onClick = {
                                 hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
                                 scope.launch {
+                                    if (targetUserId != UserDirectory.currentUserId() && !ShizukuApi.isReady) {
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.manage_user_shizuku_required),
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
+                                        return@launch
+                                    }
                                     val activated = withContext(Dispatchers.IO) {
-                                        ConfigManager.getModulesForApp(packageName).map { it.pkgName }.toSet()
+                                        NeoPackageManager.fetchAppList(targetUserId)
+                                        ConfigManager.getModulesForApp(packageName, targetUserId)
+                                            .map { it.pkgName }
+                                            .toSet()
                                     }
                                     val initialSelected = NeoPackageManager.appList.mapNotNull {
                                         if (activated.contains(it.app.packageName)) it.app.packageName else null
                                     }
                                     val result = navigator.navigateForResult<SelectAppsResult>(
-                                        Route.SelectApps(true, initialSelected),
+                                        Route.SelectApps(true, initialSelected, targetUserId),
                                     )
                                     if (result is SelectAppsResult.MultipleApps) {
                                         withContext(Dispatchers.IO) {
-                                            val previousModules = ConfigManager.getModulesForApp(packageName)
+                                            val previousModules = ConfigManager.getModulesForApp(packageName, targetUserId)
                                             val affectedPackages = buildSet {
                                                 previousModules.forEach { add(it.pkgName) }
                                                 result.selected.forEach { add(it.app.packageName) }
                                             }
                                             previousModules.forEach {
-                                                ConfigManager.deactivateModule(packageName, it)
+                                                ConfigManager.deactivateModule(packageName, it, targetUserId)
                                             }
                                             result.selected.forEach {
-                                                Log.d(TAG, "Activate ${it.app.packageName} for $packageName")
-                                                ConfigManager.activateModule(packageName, LoadedModule(it.app.packageName, it.app.sourceDir))
+                                                Log.d(TAG, "Activate ${it.app.packageName} for $packageName (user $targetUserId)")
+                                                ConfigManager.activateModule(
+                                                    packageName,
+                                                    LoadedModule(it.app.packageName, it.app.sourceDir),
+                                                    targetUserId,
+                                                )
                                             }
                                             // 一併通知被移除與新加入的模組，避免範圍調整後殘留舊狀態（優先 Shizuku，無 Shizuku 則走 ContentProvider）
-                                            ModuleScopeSyncStore.syncModuleScopes(affectedPackages)
+                                            ModuleScopeSyncStore.syncModuleScopes(affectedPackages, targetUserId)
                                         }
                                         moduleManageViewModel.refreshScopedActivationState()
-                                        moduleCount = withContext(Dispatchers.IO) { ConfigManager.getModulesForApp(packageName).size }
+                                        moduleCount = withContext(Dispatchers.IO) {
+                                            ConfigManager.getModulesForApp(packageName, targetUserId).size
+                                        }
                                         Toast.makeText(context, scopeUpdatedText, Toast.LENGTH_SHORT).show()
                                     }
                                 }

@@ -4,6 +4,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import mkpatch.util.NeoPackageManager
 import top.mkpatch.config.ConfigManager
+import top.mkpatch.config.Configs
 import top.mkpatch.lspApp
 import java.io.File
 
@@ -23,7 +24,7 @@ object ManagerCacheCleaner {
                 lspApp.tmpApkDir.mkdirs()
             }
             NeoPackageManager.clearMemoryCache()
-            NeoPackageManager.fetchAppList()
+            NeoPackageManager.fetchAppList(Configs.targetUserId)
         }
     }
 

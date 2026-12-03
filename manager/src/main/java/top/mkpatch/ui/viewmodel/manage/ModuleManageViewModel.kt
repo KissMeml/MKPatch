@@ -14,6 +14,7 @@ import mkpatch.util.ModuleMetadataSnapshot
 import mkpatch.util.NeoPackageManager
 import mkpatch.util.ShizukuApi
 import top.mkpatch.config.ConfigManager
+import top.mkpatch.config.Configs
 import top.mkpatch.manager.ModuleActivationController
 
 class ModuleManageViewModel : ViewModel() {
@@ -67,7 +68,7 @@ class ModuleManageViewModel : ViewModel() {
         viewModelScope.launch {
             isRefreshing = true
             val scopedPackages = withContext(Dispatchers.IO) {
-                NeoPackageManager.fetchAppList()
+                NeoPackageManager.fetchAppList(Configs.targetUserId)
                 loadActivationSnapshot()
             }
             scopedModulePackages = scopedPackages
@@ -98,7 +99,7 @@ class ModuleManageViewModel : ViewModel() {
         viewModelScope.launch {
             val scopedPackages = withContext(Dispatchers.IO) {
                 packageNames.forEach { packageName ->
-                    ModuleActivationController.pushToCompanion(packageName)
+                    ModuleActivationController.pushToCompanion(packageName, Configs.targetUserId)
                 }
                 loadActivationSnapshot()
             }
@@ -109,5 +110,5 @@ class ModuleManageViewModel : ViewModel() {
     }
 
     private suspend fun loadActivationSnapshot(): Set<String> =
-        ConfigManager.getScopedModulePackageNames()
+        ConfigManager.getScopedModulePackageNames(Configs.targetUserId)
 }

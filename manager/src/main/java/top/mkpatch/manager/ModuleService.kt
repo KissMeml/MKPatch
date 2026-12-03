@@ -27,7 +27,9 @@ class ModuleService : Service() {
 
     private fun isScopedTarget(packageName: String): Boolean {
         return runCatching {
-                runBlocking { ConfigManager.getModulesForApp(packageName).isNotEmpty() }
+                runBlocking {
+                    ConfigManager.getModulesForApp(packageName, Binder.getCallingUid() / 100000).isNotEmpty()
+                }
             }
             .getOrDefault(false)
     }
@@ -73,7 +75,9 @@ class ModuleService : Service() {
             if (ownedPackages.size > 1) {
                 return ownedPackages.firstOrNull { candidate ->
                     runCatching {
-                        runBlocking { ConfigManager.getModulesForApp(candidate).isNotEmpty() }
+                        runBlocking {
+                            ConfigManager.getModulesForApp(candidate, Binder.getCallingUid() / 100000).isNotEmpty()
+                        }
                     }.getOrDefault(false)
                 }
             }
@@ -94,7 +98,8 @@ class ModuleService : Service() {
 
         private fun modules(): List<LoadedModule> {
             val targetPackage = targetPackageName() ?: return emptyList()
-            val modules = runBlocking { ConfigManager.getModuleFilesForApp(targetPackage) }
+            val userId = Binder.getCallingUid() / 100000
+            val modules = runBlocking { ConfigManager.getModuleFilesForApp(targetPackage, userId) }
             HotReloadRegistry.recordModules(
                 Binder.getCallingUid(),
                 Binder.getCallingPid(),
@@ -120,14 +125,20 @@ class ModuleService : Service() {
         override fun getLegacyModules(): List<LoadedModule> {
             val list = modules().filter { it.code?.legacy == true }
             Log.d(TAG, "$packageName calls getLegacyModules: $list")
-            ModuleActivationController.pushToCompanionsAsync(list.map { it.packageName })
+            ModuleActivationController.pushToCompanionsAsync(
+                list.map { it.packageName },
+                Binder.getCallingUid() / 100000,
+            )
             return list
         }
 
         override fun getModules(): List<LoadedModule> {
             val list = modules().filter { it.code?.legacy == false }
             Log.d(TAG, "$packageName calls getModules: $list")
-            ModuleActivationController.pushToCompanionsAsync(list.map { it.packageName })
+            ModuleActivationController.pushToCompanionsAsync(
+                list.map { it.packageName },
+                Binder.getCallingUid() / 100000,
+            )
             return list
         }
 

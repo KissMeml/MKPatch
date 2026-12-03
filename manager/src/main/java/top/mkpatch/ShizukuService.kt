@@ -186,6 +186,15 @@ class ShizukuService : IMKPatchShizukuService.Stub() {
         }.getOrNull()
     }
 
+    override fun runCommand(command: String): String {
+        return runCatching {
+            val process = Runtime.getRuntime().exec(arrayOf("sh", "-c", command))
+            val output = process.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            process.waitFor()
+            output
+        }.getOrDefault("")
+    }
+
     private fun packageInstaller(userId: Int): PackageInstaller {
         return if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
             Refine.unsafeCast(PackageInstallerHidden(iPackageInstaller, "com.android.shell", null, userId))

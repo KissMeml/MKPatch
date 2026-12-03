@@ -29,8 +29,9 @@ sealed interface Route : NavKey {
 
     @Serializable 
     data class SelectApps(
-        val multiSelect: Boolean, 
-        val initialSelected: List<String>? = null
+        val multiSelect: Boolean,
+        val initialSelected: List<String>? = null,
+        val userId: Int? = null,
     ) : Route
 
     @Serializable

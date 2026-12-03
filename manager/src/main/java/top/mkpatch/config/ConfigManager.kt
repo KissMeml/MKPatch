@@ -13,6 +13,7 @@ import top.mkpatch.database.entity.Scope
 import top.mkpatch.lspApp
 import top.mkpatch.manager.HotReloadRegistry
 import top.mkpatch.manager.ModuleScopeSyncStore
+import top.mkpatch.manager.UserDirectory
 import top.mkpatch.util.LocalInjectedModuleService
 import top.mkpatch.util.ModuleLoader
 import java.io.File
@@ -29,7 +30,9 @@ object ConfigManager {
     private val db: LSPDatabase by lazy {
         Room.databaseBuilder(
             lspApp, LSPDatabase::class.java, "modules_config.db"
-        ).build()
+        )
+            .addMigrations(LSPDatabase.MIGRATION_1_2)
+            .build()
     }
 
 
@@ -81,32 +84,60 @@ object ConfigManager {
             moduleDao.getAll()
         }
 
-    suspend fun activateModule(pkgName: String, LoadedModule: LoadedModule) =
+    suspend fun activateModule(
+        pkgName: String,
+        LoadedModule: LoadedModule,
+        userId: Int = UserDirectory.currentUserId(),
+    ) =
         withContext(writeDispatcher) {
             moduleDao.insert(LoadedModule)
-            scopeDao.insert(Scope(appPkgName = pkgName, modulePkgName = LoadedModule.pkgName))
-            ModuleScopeSyncStore.saveSnapshot(LoadedModule.pkgName, scopeDao.getAppsForModule(LoadedModule.pkgName))
+            scopeDao.insert(
+                Scope(appPkgName = pkgName, modulePkgName = LoadedModule.pkgName, userId = userId)
+            )
+            ModuleScopeSyncStore.saveSnapshot(
+                LoadedModule.pkgName,
+                scopeDao.getAppsForModule(LoadedModule.pkgName, userId),
+                userId,
+            )
         }
 
-    suspend fun deactivateModule(pkgName: String, LoadedModule: LoadedModule) =
+    suspend fun deactivateModule(
+        pkgName: String,
+        LoadedModule: LoadedModule,
+        userId: Int = UserDirectory.currentUserId(),
+    ) =
         withContext(writeDispatcher) {
-            scopeDao.delete(Scope(appPkgName = pkgName, modulePkgName = LoadedModule.pkgName))
-            ModuleScopeSyncStore.saveSnapshot(LoadedModule.pkgName, scopeDao.getAppsForModule(LoadedModule.pkgName))
+            scopeDao.delete(
+                Scope(appPkgName = pkgName, modulePkgName = LoadedModule.pkgName, userId = userId)
+            )
+            ModuleScopeSyncStore.saveSnapshot(
+                LoadedModule.pkgName,
+                scopeDao.getAppsForModule(LoadedModule.pkgName, userId),
+                userId,
+            )
         }
 
-    suspend fun getModulesForApp(pkgName: String): List<LoadedModule> =
+    suspend fun getModulesForApp(
+        pkgName: String,
+        userId: Int = UserDirectory.currentUserId(),
+    ): List<LoadedModule> =
         withContext(readDispatcher) {
-            return@withContext scopeDao.getModulesForApp(pkgName)
+            return@withContext scopeDao.getModulesForApp(pkgName, userId)
         }
 
-    suspend fun getAppsForModule(pkgName: String): List<String> =
+    suspend fun getAppsForModule(
+        pkgName: String,
+        userId: Int = UserDirectory.currentUserId(),
+    ): List<String> =
         withContext(readDispatcher) {
-            return@withContext scopeDao.getAppsForModule(pkgName)
+            return@withContext scopeDao.getAppsForModule(pkgName, userId)
         }
 
-    suspend fun getScopedModulePackageNames(): Set<String> =
+    suspend fun getScopedModulePackageNames(
+        userId: Int = UserDirectory.currentUserId(),
+    ): Set<String> =
         withContext(readDispatcher) {
-            return@withContext scopeDao.getScopedModulePackageNames().toSet()
+            return@withContext scopeDao.getScopedModulePackageNames(userId).toSet()
         }
 
     suspend fun clearRuntimeCache() =
@@ -114,9 +145,12 @@ object ConfigManager {
             loadedModules.keys.toList().forEach(::removeCachedModule)
         }
 
-    suspend fun getModuleFilesForApp(pkgName: String): List<org.matrix.vector.ipc.LoadedModule> =
+    suspend fun getModuleFilesForApp(
+        pkgName: String,
+        userId: Int = UserDirectory.currentUserId(),
+    ): List<org.matrix.vector.ipc.LoadedModule> =
         withContext(readDispatcher) {
-            val modules = scopeDao.getModulesForApp(pkgName)
+            val modules = scopeDao.getModulesForApp(pkgName, userId)
             val result = ArrayList<org.matrix.vector.ipc.LoadedModule>(modules.size)
             for (LoadedModule in modules) {
                 loadModule(LoadedModule, useCache = true)?.let(result::add)

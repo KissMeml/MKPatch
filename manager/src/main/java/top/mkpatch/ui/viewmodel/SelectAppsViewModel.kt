@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import mkpatch.util.NeoPackageManager
 import mkpatch.util.NeoPackageManager.AppInfo
+import top.mkpatch.manager.UserDirectory
 
 class SelectAppsViewModel : ViewModel() {
 
@@ -29,11 +30,18 @@ class SelectAppsViewModel : ViewModel() {
 
     val multiSelected = mutableStateListOf<AppInfo>()
 
-    fun filterAppList(refresh: Boolean, filter: (AppInfo) -> Boolean) {
+    private var loadedUserId = UserDirectory.currentUserId()
+
+    fun filterAppList(
+        refresh: Boolean,
+        filter: (AppInfo) -> Boolean,
+        userId: Int = UserDirectory.currentUserId(),
+    ) {
         viewModelScope.launch {
-            if (NeoPackageManager.appList.isEmpty() || refresh) {
+            if (NeoPackageManager.appList.isEmpty() || refresh || loadedUserId != userId) {
                 isRefreshing = true
-                NeoPackageManager.fetchAppList()
+                NeoPackageManager.fetchAppList(userId)
+                loadedUserId = userId
                 isRefreshing = false
             }
             filteredList = NeoPackageManager.appList.filter(filter)

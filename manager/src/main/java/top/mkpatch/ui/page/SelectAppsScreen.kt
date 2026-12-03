@@ -38,6 +38,8 @@ import kotlinx.parcelize.Parcelize
 import mkpatch.util.NeoPackageManager
 import mkpatch.util.NeoPackageManager.AppInfo
 import top.mkpatch.R
+import top.mkpatch.config.Configs
+import top.mkpatch.manager.UserDirectory
 import top.mkpatch.ui.component.AppItem
 import top.mkpatch.ui.component.SearchBar
 import top.mkpatch.ui.component.SearchBarFake
@@ -74,9 +76,11 @@ sealed class SelectAppsResult : Parcelable {
 fun SelectAppsScreen(
     multiSelect: Boolean,
     initialSelected: List<String>?,
+    userId: Int? = null,
 ) {
     val navigator = LocalNavigator.current
     val viewModel = viewModel<SelectAppsViewModel>()
+    val effectiveUserId = userId ?: Configs.targetUserId
 
     var searchPackage by remember { mutableStateOf("") }
     val filter: (AppInfo) -> Boolean = remember(multiSelect, searchPackage) {
@@ -88,7 +92,16 @@ fun SelectAppsScreen(
         }
     }
 
-    val title = if (multiSelect) stringResource(R.string.screen_select_modules) else stringResource(R.string.screen_select_apps)
+    val baseTitle = if (multiSelect) stringResource(R.string.screen_select_modules) else stringResource(R.string.screen_select_apps)
+    val title = if (userId != null) {
+        baseTitle + " · " + stringResource(
+            R.string.manage_user_selector_value,
+            UserDirectory.labelOf(effectiveUserId),
+            effectiveUserId,
+        )
+    } else {
+        baseTitle
+    }
     val searchStatus = remember(multiSelect, title) { SearchStatus(title) }
     val hazeState = rememberHazeState()
     val hazeStyle = backgroundAwareHazeStyle()
@@ -98,18 +111,18 @@ fun SelectAppsScreen(
         derivedStateOf { 12.dp * (1f - scrollBehavior.state.collapsedFraction) }
     }
 
-    LaunchedEffect(multiSelect, initialSelected) {
+    LaunchedEffect(multiSelect, initialSelected, effectiveUserId) {
         viewModel.multiSelected.clear()
-        viewModel.filterAppList(false, filter)
+        viewModel.filterAppList(false, filter, effectiveUserId)
         initialSelected?.let {
             val tmp = initialSelected.toSet()
             viewModel.multiSelected.addAll(NeoPackageManager.appList.filter { tmp.contains(it.app.packageName) })
         }
     }
 
-    LaunchedEffect(searchStatus.searchText) {
+    LaunchedEffect(searchStatus.searchText, effectiveUserId) {
         searchPackage = searchStatus.searchText
-        viewModel.filterAppList(false, filter)
+        viewModel.filterAppList(false, filter, effectiveUserId)
     }
 
     MKPatchScaffold(
@@ -176,7 +189,7 @@ fun SelectAppsScreen(
                 viewModel = viewModel,
                 contentPadding = contentPadding,
                 hazeState = hazeState,
-                onRefresh = { viewModel.filterAppList(true, filter) },
+                onRefresh = { viewModel.filterAppList(true, filter, effectiveUserId) },
                 onSingleSelect = {
                     navigator.setResultAndBack(SelectAppsResult.SingleApp(it))
                 }

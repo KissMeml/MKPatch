@@ -14,33 +14,42 @@ object ModuleScopeSyncStore {
     private const val TAG = "ModuleScopeSyncStore"
     private const val DIR_NAME = "module_scope_snapshots"
 
-    suspend fun saveSnapshot(modulePackageName: String, appPackageNames: List<String>) =
-        withContext(Dispatchers.IO) {
-            runCatching {
-                val payload = JSONObject().apply {
-                    put("modulePackageName", modulePackageName)
-                    put(
-                        "scope",
-                        JSONArray().apply {
-                            appPackageNames.distinct().sorted().forEach(::put)
-                        }
-                    )
-                }
-                snapshotFile(modulePackageName).writeText(payload.toString(), Charsets.UTF_8)
-            }.onFailure {
-                Log.w(TAG, "Failed to save scope snapshot for $modulePackageName", it)
+    suspend fun saveSnapshot(
+        modulePackageName: String,
+        appPackageNames: List<String>,
+        userId: Int = UserDirectory.currentUserId(),
+    ) = withContext(Dispatchers.IO) {
+        runCatching {
+            val payload = JSONObject().apply {
+                put("modulePackageName", modulePackageName)
+                put("userId", userId)
+                put(
+                    "scope",
+                    JSONArray().apply {
+                        appPackageNames.distinct().sorted().forEach(::put)
+                    }
+                )
             }
+            snapshotFile(modulePackageName, userId).writeText(payload.toString(), Charsets.UTF_8)
+        }.onFailure {
+            Log.w(TAG, "Failed to save scope snapshot for $modulePackageName (user $userId)", it)
         }
+    }
 
     suspend fun deleteSnapshot(modulePackageName: String) =
         withContext(Dispatchers.IO) {
             runCatching {
-                val file = snapshotFile(modulePackageName)
-                if (file.exists() && !file.delete()) {
-                    Log.w(TAG, "Failed to delete scope snapshot for $modulePackageName")
-                }
+                val prefix = "$modulePackageName@"
+                val legacyName = "$modulePackageName.json"
+                snapshotDir().listFiles()
+                    ?.filter { it.name == legacyName || (it.name.startsWith(prefix) && it.name.endsWith(".json")) }
+                    ?.forEach { file ->
+                        if (file.exists() && !file.delete()) {
+                            Log.w(TAG, "Failed to delete scope snapshot ${file.name}")
+                        }
+                    }
             }.onFailure {
-                Log.w(TAG, "Failed to delete scope snapshot for $modulePackageName", it)
+                Log.w(TAG, "Failed to delete scope snapshots for $modulePackageName", it)
             }
         }
 
@@ -53,35 +62,41 @@ object ModuleScopeSyncStore {
     // Shizuku left every non-Shizuku install (the common case) with no self-heal at all.
     suspend fun syncTrackedModuleScopes() =
         withContext(Dispatchers.IO) {
-            val dbPackages = runCatching { ConfigManager.getScopedModulePackageNames() }.getOrDefault(emptySet())
-            val filePackages = trackedModulePackages()
-            (dbPackages + filePackages).distinct().forEach { modulePackageName ->
-                ModuleActivationController.pushToCompanion(modulePackageName)
+            val currentUserId = UserDirectory.currentUserId()
+            val dbPackages = runCatching {
+                ConfigManager.getScopedModulePackageNames(currentUserId)
+            }.getOrDefault(emptySet()).map { it to currentUserId }
+            val filePackages = trackedModuleScopes()
+            (dbPackages + filePackages).distinct().forEach { (modulePackageName, userId) ->
+                ModuleActivationController.pushToCompanion(modulePackageName, userId)
             }
         }
 
-    suspend fun syncModuleScopes(modulePackageNames: Collection<String>) =
+    suspend fun syncModuleScopes(
+        modulePackageNames: Collection<String>,
+        userId: Int = UserDirectory.currentUserId(),
+    ) =
         withContext(Dispatchers.IO) {
             modulePackageNames.distinct().forEach { modulePackageName ->
-                ModuleActivationController.pushToCompanion(modulePackageName)
+                ModuleActivationController.pushToCompanion(modulePackageName, userId)
             }
         }
 
-    private fun trackedModulePackages(): List<String> {
-        val dir = snapshotDir()
-        return dir.listFiles()
-            ?.mapNotNull(::readModulePackageName)
-            ?.distinct()
+    private fun trackedModuleScopes(): List<Pair<String, Int>> {
+        val currentUserId = UserDirectory.currentUserId()
+        return snapshotDir().listFiles()
+            ?.mapNotNull { file ->
+                runCatching {
+                    val json = JSONObject(file.readText(Charsets.UTF_8))
+                    val modulePackageName = json.optString("modulePackageName")
+                    if (modulePackageName.isBlank()) return@runCatching null
+                    modulePackageName to json.optInt("userId", currentUserId)
+                }.onFailure {
+                    Log.w(TAG, "Failed to read scope snapshot ${file.name}", it)
+                }.getOrNull()
+            }
             .orEmpty()
-    }
-
-    private fun readModulePackageName(file: File): String? {
-        return runCatching {
-            JSONObject(file.readText(Charsets.UTF_8)).optString("modulePackageName")
-                .takeIf { it.isNotBlank() }
-        }.onFailure {
-            Log.w(TAG, "Failed to read scope snapshot ${file.name}", it)
-        }.getOrNull()
+            .distinct()
     }
 
     private fun snapshotDir(): File {
@@ -92,7 +107,7 @@ object ModuleScopeSyncStore {
         }
     }
 
-    private fun snapshotFile(modulePackageName: String): File {
-        return File(snapshotDir(), "$modulePackageName.json")
+    private fun snapshotFile(modulePackageName: String, userId: Int): File {
+        return File(snapshotDir(), "$modulePackageName@$userId.json")
     }
 }

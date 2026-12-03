@@ -48,7 +48,7 @@ class XposedServiceBinder(
 
     override fun getScope(): List<String> {
         enforceCaller()
-        return runBlocking { ConfigManager.getAppsForModule(packageName) }
+        return runBlocking { ConfigManager.getAppsForModule(packageName, callingUserId()) }
     }
 
     override fun requestScope(packages: List<String>, callback: IXposedScopeCallback) {
@@ -63,6 +63,7 @@ class XposedServiceBinder(
                 ConfigManager.activateModule(
                     appPkg,
                     top.mkpatch.database.entity.LoadedModule(packageName, ""),
+                    userId = callingUserId(),
                 )
             }
             callback.onScopeRequestApproved(requested)
@@ -78,6 +79,7 @@ class XposedServiceBinder(
                 ConfigManager.deactivateModule(
                     appPkg,
                     top.mkpatch.database.entity.LoadedModule(packageName, ""),
+                    userId = callingUserId(),
                 )
             }
         }
@@ -126,6 +128,8 @@ class XposedServiceBinder(
         enforceCaller()
         return remoteStore.deleteFile(name)
     }
+
+    private fun callingUserId(): Int = Binder.getCallingUid() / 100000
 
     private fun enforceCaller() {
         val expectedUid = allowedUid ?: return

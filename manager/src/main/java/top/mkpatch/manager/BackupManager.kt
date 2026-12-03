@@ -106,7 +106,7 @@ object BackupManager {
                 modules.forEach { module ->
                     enabled.put(module.pkgName)
                     modulePaths.put(module.pkgName, module.apkPath)
-                    val apps = ConfigManager.getAppsForModule(module.pkgName)
+                    val apps = ConfigManager.getAppsForModule(module.pkgName, Configs.targetUserId)
                     scopeJson.put(module.pkgName, JSONArray(apps))
                 }
             }
@@ -251,6 +251,7 @@ object BackupManager {
                                 ConfigManager.activateModule(
                                     app,
                                     LoadedModule(modulePkg, apk.absolutePath),
+                                    Configs.targetUserId,
                                 )
                             }
                             restored++

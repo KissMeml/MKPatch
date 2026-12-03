@@ -67,6 +67,14 @@
     <string name="manage_update_loader_failed">Update failed</string>
     <string name="manage_module_scope">Module scope</string>
     <string name="manage_module_scope_updated">Module scope has been updated</string>
+    <string name="manage_module_scope_user">Android user</string>
+    <string name="manage_module_scope_user_summary">Choose which user\'s module scope to edit</string>
+    <string name="manage_user_selector_value">%1$s (ID %2$d)</string>
+    <string name="manage_user_current">Current</string>
+    <string name="manage_user_primary">Primary</string>
+    <string name="manage_user_profile">Work profile</string>
+    <string name="manage_user_double_app">Dual app</string>
+    <string name="manage_user_shizuku_required">Shizuku permission is required to manage another user\'s scope</string>
     <string name="manage_optimize">Optimize</string>
     <string name="manage_optimize_successfully">Optimize successfully</string>
     <string name="manage_optimize_failed">Optimize failed</string>

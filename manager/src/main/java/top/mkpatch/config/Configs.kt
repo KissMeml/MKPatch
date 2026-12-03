@@ -1,6 +1,7 @@
 package top.mkpatch.config
 
 import top.mkpatch.lspApp
+import top.mkpatch.manager.UserDirectory
 import top.mkpatch.ui.util.delegateStateOf
 import top.mkpatch.ui.util.getValue
 import top.mkpatch.ui.util.setValue
@@ -95,5 +96,12 @@ object Configs {
     private const val PREFS_KEEP_ALIVE = "keep_alive"
     var keepAlive by delegateStateOf(lspApp.prefs.getBoolean(PREFS_KEEP_ALIVE, false)) {
         lspApp.prefs.edit().putBoolean(PREFS_KEEP_ALIVE, it).apply()
+    }
+
+    private const val PREFS_TARGET_USER_ID = "target_user_id"
+    var targetUserId by delegateStateOf(
+        lspApp.prefs.getInt(PREFS_TARGET_USER_ID, UserDirectory.currentUserId())
+    ) {
+        lspApp.prefs.edit().putInt(PREFS_TARGET_USER_ID, it).apply()
     }
 }

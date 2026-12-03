@@ -105,7 +105,12 @@ class RemoteApiProvider : ContentProvider() {
                 else -> {
                     val scopedTargets =
                         runCatching {
-                            runBlocking { ConfigManager.getAppsForModule(modulePackageName) }
+                            runBlocking {
+                                ConfigManager.getAppsForModule(
+                                    modulePackageName,
+                                    Binder.getCallingUid() / 100000,
+                                )
+                            }
                         }.getOrDefault(emptyList())
                     if (callerPackages.none(scopedTargets::contains)) {
                         Log.w(TAG, "Rejected injected service for uid=$callingUid")

@@ -67,6 +67,14 @@
     <string name="manage_update_loader_failed">更新失败</string>
     <string name="manage_module_scope">模块作用域</string>
     <string name="manage_module_scope_updated">模块作用域已更新</string>
+    <string name="manage_module_scope_user">Android 用户</string>
+    <string name="manage_module_scope_user_summary">选择要编辑作用域的用户</string>
+    <string name="manage_user_selector_value">%1$s（ID %2$d）</string>
+    <string name="manage_user_current">当前</string>
+    <string name="manage_user_primary">主用户</string>
+    <string name="manage_user_profile">工作资料</string>
+    <string name="manage_user_double_app">分身</string>
+    <string name="manage_user_shizuku_required">需要 Shizuku 权限才能管理其他用户的作用域</string>
     <string name="manage_optimize">优化</string>
     <string name="manage_optimize_successfully">优化成功</string>
     <string name="manage_optimize_failed">优化失败</string>

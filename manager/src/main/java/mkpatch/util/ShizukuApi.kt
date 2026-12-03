@@ -40,7 +40,8 @@ object ShizukuApi {
     private const val TAG = "ShizukuApi"
     private const val PERMISSION_REQUEST_CODE = 114514
     private const val USER_SERVICE_TAG = "mkpatch"
-    private const val USER_SERVICE_VERSION = 1
+    // Bump whenever the IMKPatchShizukuService AIDL contract changes (runCommand added in v2).
+    private const val USER_SERVICE_VERSION = 2
     private const val USER_SERVICE_TIMEOUT_MS = 5000L
     private var initialized = false
     private val onReadyListeners = LinkedHashSet<() -> Unit>()
@@ -280,9 +281,11 @@ object ShizukuApi {
         )
     }
 
-    fun getInstalledPackages(flags: Int): List<PackageInfo> {
+    fun getInstalledPackages(
+        flags: Int,
+        userId: Int = Process.myUserHandle().hashCode(),
+    ): List<PackageInfo> {
         ensureReady()
-        val userId = Process.myUserHandle().hashCode()
         return fetchSliceList(
             methodName = "getInstalledPackages",
             flags = flags,
@@ -524,6 +527,13 @@ object ShizukuApi {
             Int::class.java
         )
         return method.invoke(iPackageManager, packageName, userId) as Int
+    }
+
+    suspend fun runCommand(command: String): String {
+        if (!isReady) return ""
+        return runCatching {
+            getUserService().runCommand(command)
+        }.getOrDefault("")
     }
 
     suspend fun startManagerService(packageName: String = lspApp.packageName) {

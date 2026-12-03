@@ -5,6 +5,7 @@ import android.content.ContentValues
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
+import android.os.Binder
 import android.util.Log
 import kotlinx.coroutines.runBlocking
 import top.mkpatch.config.ConfigManager
@@ -31,7 +32,10 @@ class ConfigProvider : ContentProvider() {
         val modulesList = runBlocking {
             try {
                 // 修正：直接使用 ConfigManager 來獲取該 APP 啟用的模組列表
-                ConfigManager.getModulesForApp(targetPackage).map { it.pkgName }
+                ConfigManager.getModulesForApp(
+                    targetPackage,
+                    Binder.getCallingUid() / 100000,
+                ).map { it.pkgName }
             } catch (e: Exception) {
                 Log.e(TAG, "Database query failed", e)
                 null

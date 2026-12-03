@@ -270,7 +270,8 @@ class MainActivity : ComponentActivity() {
                                 entry<Route.SelectApps>(swipeDismiss = swipeBackDirection) { route ->
                                     SelectAppsScreen(
                                         multiSelect = route.multiSelect,
-                                        initialSelected = route.initialSelected
+                                        initialSelected = route.initialSelected,
+                                        userId = route.userId
                                     )
                                 }
 

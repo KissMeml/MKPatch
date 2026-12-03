@@ -10,4 +10,5 @@ interface IMKPatchShizukuService {
     void destroy() = 4;
     void startManagerService(String packageName) = 5;
     String dumpLogcat(String packageName, int maxLines) = 6;
+    String runCommand(String command) = 7;
 }

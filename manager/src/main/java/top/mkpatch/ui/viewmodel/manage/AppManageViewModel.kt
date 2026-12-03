@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.mkpatch.Patcher
+import top.mkpatch.config.Configs
 import top.mkpatch.lspApp
 import top.mkpatch.share.Constants
 import top.mkpatch.share.PatchConfig
@@ -116,7 +117,7 @@ class AppManageViewModel : ViewModel() {
                     if (!isRefreshing) {
                         isRefreshing = true
                         withContext(Dispatchers.IO) {
-                            NeoPackageManager.fetchAppList()
+                            NeoPackageManager.fetchAppList(Configs.targetUserId)
                         }
                         loadData(silent = true)
                         isRefreshing = false
