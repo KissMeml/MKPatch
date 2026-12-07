@@ -98,6 +98,15 @@ object Configs {
         lspApp.prefs.edit().putBoolean(PREFS_KEEP_ALIVE, it).apply()
     }
 
+    private const val PREFS_CUSTOM_KEY_IMPORTED = "custom_key_imported"
+
+    /** True only while keystore.bks holds a user-imported custom key. */
+    var customKeyImported by delegateStateOf(
+        lspApp.prefs.getBoolean(PREFS_CUSTOM_KEY_IMPORTED, false)
+    ) {
+        lspApp.prefs.edit().putBoolean(PREFS_CUSTOM_KEY_IMPORTED, it).apply()
+    }
+
     private const val PREFS_TARGET_USER_ID = "target_user_id"
     var targetUserId by delegateStateOf(
         lspApp.prefs.getInt(PREFS_TARGET_USER_ID, UserDirectory.currentUserId())

@@ -14,9 +14,11 @@ import androidx.compose.material.icons.outlined.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
@@ -29,7 +31,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import android.widget.Toast
 import top.mkpatch.R
+import top.mkpatch.config.Configs
+import top.mkpatch.config.KeystorePreset
+import top.mkpatch.config.MyKeyStore
 import top.mkpatch.share.Constants
 import top.mkpatch.ui.component.MKPatchTopAppBar
 import top.mkpatch.ui.component.SelectionColumn
@@ -112,6 +118,8 @@ fun sigBypassLvDesc(level: Int): String {
 @Composable
 fun PatchOptionsBody(modifier: Modifier, onAddEmbed: () -> Unit) {
     val viewModel = viewModel<NewPatchViewModel>()
+    val context = LocalContext.current
+    var keyPreset by remember { mutableStateOf(Configs.keyStorePreset) }
     val cardShape = RoundedCornerShape(24.dp)
     val itemShape = RoundedCornerShape(16.dp)
 
@@ -261,6 +269,38 @@ fun PatchOptionsBody(modifier: Modifier, onAddEmbed: () -> Unit) {
                     startAction = { Icon(Icons.Outlined.Output, null) },
                     checked = viewModel.outputLog,
                     onCheckedChange = { viewModel.outputLog = it }
+                )
+                OverlayDropdownPreference(
+                    title = stringResource(R.string.patch_signature),
+                    startAction = { Icon(Icons.Outlined.Key, null) },
+                    items = listOf(
+                        "MKPatch",
+                        "NPatch",
+                        "FPA",
+                        "XPatch",
+                        stringResource(R.string.settings_keystore_custom),
+                    ),
+                    selectedIndex = KeystorePreset.entries.indexOf(keyPreset),
+                    onSelectedIndexChange = { index ->
+                        when (index) {
+                            0 -> MyKeyStore.reset()
+                            1 -> MyKeyStore.setBuiltinNpatch()
+                            2 -> MyKeyStore.setBuiltinFpa()
+                            3 -> MyKeyStore.setBuiltinXpatch()
+                            else -> {
+                                if (Configs.customKeyImported) {
+                                    Configs.keyStorePreset = KeystorePreset.CUSTOM
+                                } else {
+                                    Toast.makeText(
+                                        context,
+                                        R.string.patch_signature_custom_missing,
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
+                            }
+                        }
+                        keyPreset = Configs.keyStorePreset
+                    }
                 )
                 OverlayDropdownPreference(
                     title = stringResource(R.string.patch_sigbypass),

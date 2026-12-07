@@ -74,6 +74,7 @@ import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.launch
 import top.mkpatch.LSPApplication
 import top.mkpatch.R
+import top.mkpatch.lspApp
 import top.mkpatch.config.Configs
 import top.mkpatch.config.CARD_BACKGROUND_ALPHA_MAX
 import top.mkpatch.config.CARD_BACKGROUND_ALPHA_MIN
@@ -945,10 +946,10 @@ private fun KeyStore() {
         onSelectedIndexChange = { index ->
             selectedIndex = index
             when (index) {
-                0 -> scope.launch { MyKeyStore.reset() }
-                1 -> scope.launch { MyKeyStore.setBuiltinNpatch() }
-                2 -> scope.launch { MyKeyStore.setBuiltinFpa() }
-                3 -> scope.launch { MyKeyStore.setBuiltinXpatch() }
+                0 -> MyKeyStore.reset()
+                1 -> MyKeyStore.setBuiltinNpatch()
+                2 -> MyKeyStore.setBuiltinFpa()
+                3 -> MyKeyStore.setBuiltinXpatch()
                 else -> showDialog.value = true
             }
         }
@@ -1091,7 +1092,7 @@ private fun KeyStore() {
                                 return@DialogButtonBarAction
                             }
 
-                            scope.launch { MyKeyStore.setCustom(password, alias, aliasPassword) }
+                            lspApp.globalScope.launch { MyKeyStore.setCustom(password, alias, aliasPassword) }
                             showDialog.value = false
                         }
                     )

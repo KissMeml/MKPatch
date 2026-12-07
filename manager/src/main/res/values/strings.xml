@@ -135,6 +135,8 @@
     <string name="patch_embed_modules">Embed modules</string>
     <string name="patch_advanced">Advanced options</string>
     <string name="patch_debuggable">Debuggable</string>
+    <string name="patch_signature">Signature</string>
+    <string name="patch_signature_custom_missing">Import a custom signature in Settings first</string>
     <string name="patch_sigbypass">Signature bypass</string>
     <string name="patch_sigbypasslv0">None</string>
     <string name="patch_sigbypasslv0_desc">No processing performed</string>

@@ -132,6 +132,8 @@
     <string name="patch_embed_modules">嵌入模块</string>
     <string name="patch_advanced">进阶选项</string>
     <string name="patch_debuggable">可调试</string>
+    <string name="patch_signature">签名</string>
+    <string name="patch_signature_custom_missing">请先在设置里导入自定义签名</string>
     <string name="patch_sigbypass">破解签名校验</string>
     <string name="patch_sigbypasslv0">None</string>
     <string name="patch_sigbypasslv0_desc">不进行任何处理</string>
